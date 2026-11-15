@@ -96,6 +96,8 @@ export const PublicOrderSchema = v.object({
   items: v.array(OrderItemSchema),
   totalSek: v.number(),
   paymentMode: PaymentModeSchema,
+  /** False när Swish inte är inställt än (SWISH_PAYEE saknas). Då är betalknappen inaktiv. */
+  swishEnabled: v.boolean(),
   /** Läge A: färdig Swish-länk och QR-data, så att knappen kan öppna Swish direkt. Null annars. */
   swish: v.nullable(
     v.object({ payee: v.string(), message: v.string(), appUrl: v.string(), qrData: v.string() }),

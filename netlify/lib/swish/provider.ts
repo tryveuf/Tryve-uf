@@ -14,7 +14,7 @@ import { commerceProvider } from './commerce.ts';
 import { manualProvider } from './manual.ts';
 import type { SwishProvider } from './types.ts';
 
-export { swishPayee } from './types.ts';
+export { swishPayee, swishPayeeOrNull } from './types.ts';
 
 export function paymentMode(): PaymentMode {
   return optionalEnv('SWISH_MODE') === 'commerce' ? 'commerce' : 'manual';

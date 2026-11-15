@@ -244,7 +244,7 @@ Lägg in dem i Netlify: **Site configuration → Environment variables → Add a
 | `ADMIN_PASSWORD_HASH` | `pnpm run hash-password` | **Ja** |
 | `DEMO_PASSWORD_HASH` | `pnpm run hash-password` (valfri) | **Ja** |
 | `SWISH_MODE` | `manual` (läge A) eller `commerce` (läge B) | Nej |
-| `SWISH_PAYEE` | Ert Swish-nummer, 10 siffror | Nej |
+| `SWISH_PAYEE` | Ert Swish-nummer, 10 siffror. Tomt = Swish avstängt: kunden kan beställa men betalknappen är inaktiv | Nej |
 | `RESEND_API_KEY` | Resend → API Keys | **Ja** |
 | `EMAIL_FROM` | `Tryve <order@tryve.se>` | Nej |
 | `SHOP_EMAIL` | `kontakt@tryve.se` – hit kommer notiser om nya ordrar och kundernas svar | Nej |

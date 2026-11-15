@@ -6,7 +6,7 @@ import { siteUrl } from '../lib/env.ts';
 import { HttpError, handle, json, requireMethod } from '../lib/http.ts';
 import { getPublicOrder } from '../lib/orders.ts';
 import { manualPayment } from '../lib/swish/manual.ts';
-import { paymentMode, swishPayee } from '../lib/swish/provider.ts';
+import { paymentMode, swishPayeeOrNull } from '../lib/swish/provider.ts';
 
 export default handle(async (req) => {
   requireMethod(req, 'GET');
@@ -31,10 +31,13 @@ export default handle(async (req) => {
   // Läge A: Swish-länken byggs direkt, så att knappen "Betala med Swish" är en
   // vanlig länk som öppnar Swish-appen på första trycket (även i Safari på iPhone).
   const mode = paymentMode();
+  // Läge A utan ifyllt Swish-nummer: betalningen är avstängd tills vidare.
+  const payee = mode === 'manual' ? swishPayeeOrNull() : null;
+  const swishEnabled = mode === 'commerce' || payee !== null;
   const returnUrl = `${siteUrl()}/order/?nr=${encodeURIComponent(orderNumber)}&t=${encodeURIComponent(token)}`;
   const swish =
-    mode === 'manual' && order.status === 'vantar_betalning'
-      ? manualPayment(swishPayee(), order.totalSek, order.orderNumber, returnUrl)
+    payee !== null && order.status === 'vantar_betalning'
+      ? manualPayment(payee, order.totalSek, order.orderNumber, returnUrl)
       : null;
 
   const response: PublicOrder = {
@@ -51,6 +54,7 @@ export default handle(async (req) => {
     items: order.items,
     totalSek: order.totalSek,
     paymentMode: mode,
+    swishEnabled,
     swish:
       swish === null
         ? null

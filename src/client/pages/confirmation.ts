@@ -270,7 +270,29 @@ function manualPayButton(
   return button;
 }
 
+/** Swish är inte inställt än: knappen syns men går inte att trycka på. */
+function swishNotReady(order: PublicOrder): HTMLElement {
+  return h(
+    'section',
+    { class: 'pay-box', 'aria-labelledby': 'pay-heading' },
+    h('h2', { id: 'pay-heading' }, t('Betala {amount}', { amount: formatSek(order.totalSek) })),
+    h(
+      'p',
+      { class: 'notice' },
+      t(
+        'Swish-betalningen öppnar snart. Vi mejlar dig när du kan betala, och din beställning är sparad så länge.',
+      ),
+    ),
+    h(
+      'button',
+      { type: 'button', class: 'button button-large button-swish', id: 'pay', disabled: true },
+      ...swishLabel(),
+    ),
+  );
+}
+
 function paymentSection(order: PublicOrder): HTMLElement {
+  if (!order.swishEnabled) return swishNotReady(order);
   const result = h('div', { 'aria-live': 'polite' });
   let button: HTMLElement;
   if (order.swish === null) {
@@ -443,7 +465,7 @@ function render(order: PublicOrder): void {
       h(
         'section',
         { class: 'section', 'aria-labelledby': 'summary-heading' },
-        h('h2', { id: 'summary-heading' }, 'Sammanfattning'),
+        h('h2', { id: 'summary-heading' }, t('Sammanfattning')),
         details(order),
       ),
       h(
@@ -509,6 +531,12 @@ async function init(): Promise<void> {
     render(order);
     if (!isFinal(order)) schedulePoll(order.status, pollDelay(order));
   } catch (error) {
+    // Lokal demo utan backend: visa en påhittad order (se demoOrder.ts).
+    if (import.meta.env.DEV) {
+      const { demoOrder } = await import('../demoOrder.ts');
+      render(demoOrder(params.get('status')));
+      return;
+    }
     container.replaceChildren(
       h('h1', {}, t('Beställningen hittades inte')),
       h(

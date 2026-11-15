@@ -93,6 +93,7 @@ Gå igenom hela listan på den publicerade sajten (eller en deploy preview) **b�
 
 ## Swish läge A
 
+- [ ] **Utan Swish-nummer** (`SWISH_PAYEE` tomt): betalsidan visar "Swish-betalningen öppnar snart" och knappen går inte att trycka på. Bekräftelsemejlet skickas utan Swish-nummer.
 - [ ] **Mobil (iPhone och Android):** ett tryck på **Betala med Swish** öppnar Swish-appen direkt med rätt nummer, **hela varukorgens belopp** och ordernumret som meddelande. Fälten går inte att ändra.
 - [ ] **Dator:** en QR-kod visas. Skanna den med Swish-appen och kontrollera samma uppgifter.
 - [ ] Gör en riktig betalning på 1 kr (tillfällig testprodukt) och kontrollera att den syns i Swish Företag-appen med ordernumret.

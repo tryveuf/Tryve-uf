@@ -46,16 +46,6 @@ export const EN: Readonly<Record<string, string>> = {
   'Ny kollektion': 'New collection',
   'Handla nu': 'Shop now',
   'Se alla': 'See all',
-  'Så funkar det': 'How it works',
-  'Välj storlek': 'Choose a size',
-  'Bara storlekar som finns i lager går att välja, så det du beställer finns.':
-    'Only sizes in stock can be chosen, so what you order is available.',
-  'Fyll i dina uppgifter': 'Fill in your details',
-  'Namn, e-post och adress. Det tar under en minut.':
-    'Name, email and address. It takes less than a minute.',
-  'Betala med Swish': 'Pay with Swish',
-  'Ett tryck på mobilen, eller skanna QR-koden på datorn.':
-    'One tap on your phone, or scan the QR code on your computer.',
   Ambassadör: 'Ambassador',
   'Bli en del av Tryve': 'Become part of Tryve',
   'Vill du representera Tryve i dina kanaler? Skicka en ansökan så hör vi av oss.':
@@ -102,6 +92,9 @@ export const EN: Readonly<Record<string, string>> = {
   'Leverans med PostNord': 'Delivery by PostNord',
   '14 dagars ångerrätt': '14-day right of withdrawal',
   'Om produkten': 'About the product',
+  Sammanfattning: 'Summary',
+  'Swish-betalningen öppnar snart. Vi mejlar dig när du kan betala, och din beställning är sparad så länge.':
+    'Swish payment opens soon. We will email you when you can pay, and your order is saved until then.',
   Passform: 'Fit',
   Svart: 'Black',
   Nyhet: 'New',
