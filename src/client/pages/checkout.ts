@@ -169,11 +169,7 @@ function renderCart(): void {
         h('span', {}, 'Att betala'),
         h('span', {}, formatSek(cartTotal() - bundle + shipping)),
       ),
-      h(
-        'p',
-        { class: 'muted small' },
-        'Moms tillkommer inte – Tryve UF är inte momsregistrerat.',
-      ),
+      h('p', { class: 'muted small' }, 'Moms tillkommer inte – Tryve UF är inte momsregistrerat.'),
       getCart().some((line) => line.productId === 'studentoverall')
         ? h(
             'p',

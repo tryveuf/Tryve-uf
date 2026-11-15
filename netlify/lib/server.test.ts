@@ -61,9 +61,7 @@ describe('Swish läge A', () => {
       amount: { value: 449, editable: false },
       message: { value: 'TU-2026-0001', editable: false },
     });
-    expect(url.searchParams.get('callbackurl')).toBe(
-      'https://tryve.se/order/?nr=TU-2026-0001&t=x',
-    );
+    expect(url.searchParams.get('callbackurl')).toBe('https://tryve.se/order/?nr=TU-2026-0001&t=x');
   });
 });
 
