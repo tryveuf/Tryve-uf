@@ -42,6 +42,9 @@ Gå igenom hela listan på den publicerade sajten (eller en deploy preview) **b�
 - [ ] "Passar bra ihop med" visar de andra produkterna.
 - [ ] En felaktig länk (`/produkt/?id=finns-inte`) visar "Produkten hittades inte".
 - [ ] På dator ligger bilderna till vänster och köpdelen till höger. På mobil ligger de under varandra.
+- [ ] Hela produktbilden syns utan beskärning, både på kortet och på produktsidan.
+- [ ] Märket "Nyhet" och färgen "Svart" syns på kortet och ovanför produktnamnet. Rutan **Passform** stämmer med plagget (texten ligger i `productInfo.ts`).
+- [ ] På mobil dyker en köprad upp längst ner när man scrollat förbi **Lägg i varukorgen**. Utan vald storlek scrollar den upp och visar "Välj … först".
 
 ## Varukorg
 

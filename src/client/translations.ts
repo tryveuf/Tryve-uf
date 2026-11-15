@@ -110,6 +110,20 @@ export const EN: Readonly<Record<string, string>> = {
   'Leverans med PostNord': 'Delivery by PostNord',
   '14 dagars ångerrätt': '14-day right of withdrawal',
   'Om produkten': 'About the product',
+  Passform: 'Fit',
+  Svart: 'Black',
+  Nyhet: 'New',
+  'Hög midja': 'High waist',
+  'Utsvängda ben': 'Flared legs',
+  'TRYVE i vitt på midjebandet': 'TRYVE in white on the waistband',
+  'Mellan två storlekar? Välj den mindre för tajtare passform och den större för ledigare.':
+    'Between two sizes? Choose the smaller one for a tighter fit and the larger one for a looser fit.',
+  'Leverans & retur': 'Delivery & returns',
+  'Leverans med PostNord inom 1–3 arbetsdagar. Frakt {fee} kr.':
+    'Delivery by PostNord within 1–3 business days. Shipping {fee} SEK.',
+  '14 dagars ångerrätt från att du fått paketet.':
+    '14-day right of withdrawal from when you receive the parcel.',
+  'Läs köpvillkoren': 'Read the terms of purchase',
   'Hittades inte': 'Not found',
   'Produkten hittades inte': 'Product not found',
   'Till alla produkter': 'To all products',

@@ -8,6 +8,7 @@
 import type { Product } from '../shared/apiTypes.ts';
 import { h } from './dom.ts';
 import { t } from './i18n.ts';
+import { imageBackground } from './productInfo.ts';
 
 /** Så långt (i pixlar) man måste svepa för att byta bild. */
 const SWIPE_THRESHOLD = 40;
@@ -32,6 +33,14 @@ function wrapInLink(content: HTMLElement, href: string | undefined): HTMLElement
   return h('a', { href, class: 'gallery-link', tabindex: '-1', 'aria-hidden': 'true' }, content);
 }
 
+/** Sätter fotots egen bakgrundsfärg bakom bilden (se imageBackground). */
+function withBackground(img: HTMLImageElement): HTMLImageElement {
+  const background = imageBackground(img.getAttribute('src') ?? '');
+  // element.style går igenom CSP, till skillnad från ett style-attribut i HTML.
+  if (background !== undefined) img.style.background = background;
+  return img;
+}
+
 export function productGallery(product: Product, options: GalleryOptions = {}): HTMLElement {
   const large = options.large ?? false;
   const images = product.images.length > 0 ? product.images : [product.image];
@@ -44,31 +53,35 @@ export function productGallery(product: Product, options: GalleryOptions = {}): 
       'div',
       { class: galleryClass },
       wrapInLink(
-        h('img', {
-          class: 'gallery-main',
-          src: images[0] ?? product.image,
-          alt: product.name,
-          width: imageSize,
-          height: imageSize * 1.25,
-          loading: large ? 'eager' : 'lazy',
-          decoding: 'async',
-        }),
+        withBackground(
+          h('img', {
+            class: 'gallery-main',
+            src: images[0] ?? product.image,
+            alt: product.name,
+            width: imageSize,
+            height: imageSize * 1.25,
+            loading: large ? 'eager' : 'lazy',
+            decoding: 'async',
+          }),
+        ),
         options.href,
       ),
     );
   }
 
   const slides = images.map((src, index) =>
-    h('img', {
-      class: 'gallery-slide',
-      src,
-      alt: slideLabel(product, index, total),
-      width: imageSize,
-      height: imageSize * 1.25,
-      loading: large && index === 0 ? 'eager' : 'lazy',
-      decoding: 'async',
-      'aria-hidden': index === 0 ? undefined : 'true',
-    }),
+    withBackground(
+      h('img', {
+        class: 'gallery-slide',
+        src,
+        alt: slideLabel(product, index, total),
+        width: imageSize,
+        height: imageSize * 1.25,
+        loading: large && index === 0 ? 'eager' : 'lazy',
+        decoding: 'async',
+        'aria-hidden': index === 0 ? undefined : 'true',
+      }),
+    ),
   );
   // När första bilden har laddats hämtas resten direkt, så att nästa bild
   // redan finns när kunden trycker på pilen (annars blir det tomt en stund).

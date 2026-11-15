@@ -1280,11 +1280,109 @@ main:focus {
   font-size: 0.92rem;
 }
 
-.product-perks li::before {
-  content: '✓';
+.product-perks li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.product-perks .icon {
+  flex: none;
+}
+
+/* Passformsruta på produktsidan: tunn ram, etikett överst. */
+.fit-note {
+  margin-top: 20px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+}
+
+.fit-note .label {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.fit-note p {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--graphite);
+}
+
+/* Etikettrad ovanför produktnamnet: märke och färg. */
+.product-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 10px;
+  font-family: var(--font-label);
+  font-size: 0.6875rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Märket "Nyhet": svart med vit text, utan rundning. */
+.product-badge {
   display: inline-block;
-  width: 1.4em;
-  font-weight: 700;
+  padding: 4px 8px;
+  background: var(--text);
+  color: var(--bg);
+  font-family: var(--font-label);
+  font-size: 0.625rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  line-height: 1.4;
+}
+
+.product-card {
+  position: relative;
+}
+
+.product-card > .product-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+}
+
+.product-color {
+  margin: -4px 0 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+/* Köpraden längst ner på mobilen (se stickyBuyBar i product.ts). */
+.sticky-buy {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+}
+
+.sticky-buy[hidden] {
+  display: none;
+}
+
+.sticky-buy-text {
+  display: grid;
+  font-size: 0.875rem;
+  line-height: 1.3;
+}
+
+.sticky-buy-name {
+  font-weight: 600;
+}
+
+@media (min-width: 860px) {
+  .sticky-buy {
+    display: none;
+  }
 }
 
 .product-details {

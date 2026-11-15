@@ -4,9 +4,10 @@ import { formatSek } from '../shared/format.ts';
 import { MAX_QUANTITY } from '../shared/orderInput.ts';
 import { apiGet } from './api.ts';
 import { addToCart } from './cart.ts';
-import { h } from './dom.ts';
+import { h, nodes } from './dom.ts';
 import { productGallery } from './gallery.ts';
 import { t } from './i18n.ts';
+import { productInfo } from './productInfo.ts';
 
 export async function fetchProducts(): Promise<Product[]> {
   try {
@@ -129,15 +130,20 @@ function addToCartForm(product: Product): HTMLElement {
 
 export function productCard(product: Product): HTMLElement {
   const inStock = availableSizes(product).length > 0;
+  const info = productInfo(product.id);
   return h(
     'article',
     { class: 'product-card' },
+    ...nodes(
+      info.badge === undefined ? null : h('span', { class: 'product-badge' }, t(info.badge)),
+    ),
     productGallery(product, { href: productUrl(product) }),
     h(
       'div',
       { class: 'product-card-body' },
       // Beskrivningen visas bara på produktens egen sida.
       h('h3', {}, h('a', { href: productUrl(product), class: 'product-link' }, product.name)),
+      ...nodes(info.color === undefined ? null : h('p', { class: 'product-color' }, t(info.color))),
       h(
         'div',
         { class: 'product-meta' },

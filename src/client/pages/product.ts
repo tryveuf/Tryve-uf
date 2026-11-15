@@ -1,11 +1,13 @@
 /** Produktsidan (/produkt/?id=…): stora bilder, val av storlek, antal och "Lägg i varukorgen". */
 import type { Product } from '../../shared/apiTypes.ts';
+import { SHIPPING_FEE_SEK } from '../../shared/delivery.ts';
 import { formatSek } from '../../shared/format.ts';
 import { MAX_QUANTITY } from '../../shared/orderInput.ts';
 import { addToCart } from '../cart.ts';
 import { byId, h, nodes } from '../dom.ts';
 import { productGallery } from '../gallery.ts';
 import { t } from '../i18n.ts';
+import { type IconName, icon } from '../icons.ts';
 import { type SizeGuide, productInfo } from '../productInfo.ts';
 import { fetchProducts, hasVariantChoice, productCard, variantLabel } from '../products.ts';
 
@@ -46,6 +48,40 @@ function variantPicker(product: Product, onChange: () => void): HTMLFieldSetElem
     h('legend', {}, t(product.variantLabel)),
     h('div', { class: 'variant-options' }, ...options),
   );
+}
+
+/** En förmån med ikon, t.ex. "Betala enkelt med Swish". */
+function perk(name: IconName, text: string): HTMLLIElement {
+  return h('li', {}, icon(name), h('span', {}, text));
+}
+
+/**
+ * Köpknapp som ligger fast längst ner på mobilen när den vanliga knappen har
+ * scrollats ur bild (som hos större klädbutiker). Den skickar samma formulär,
+ * så valideringen av storlek fungerar likadant.
+ */
+function stickyBuyBar(product: Product, form: HTMLFormElement, target: HTMLElement): HTMLElement {
+  const button = h('button', { type: 'button', class: 'button' }, t('Lägg i varukorgen'));
+  button.addEventListener('click', () => {
+    form.requestSubmit();
+    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+  const bar = h(
+    'div',
+    { class: 'sticky-buy', hidden: true },
+    h(
+      'div',
+      { class: 'sticky-buy-text' },
+      h('span', { class: 'sticky-buy-name' }, product.name),
+      h('span', {}, formatSek(product.priceSek)),
+    ),
+    button,
+  );
+  // Visa raden bara när man har scrollat förbi den vanliga knappen (den är ovanför skärmen).
+  new IntersectionObserver(([entry]) => {
+    bar.hidden = entry === undefined || entry.isIntersecting || entry.boundingClientRect.top > 0;
+  }).observe(target);
+  return bar;
 }
 
 function sizeTable(table: NonNullable<SizeGuide['table']>): HTMLTableElement {
@@ -206,18 +242,42 @@ function renderProduct(product: Product): void {
       h(
         'div',
         { class: 'product-summary' },
+        ...nodes(
+          info.badge === undefined && info.color === undefined
+            ? null
+            : h(
+                'p',
+                { class: 'product-eyebrow' },
+                ...nodes(
+                  info.badge === undefined
+                    ? null
+                    : h('span', { class: 'product-badge' }, t(info.badge)),
+                  info.color === undefined ? null : h('span', {}, t(info.color)),
+                ),
+              ),
+        ),
         h('h1', {}, product.name),
         h('p', { class: 'product-price' }, formatSek(product.priceSek)),
         h('p', { class: 'product-description' }, product.description),
         inStock
           ? form
           : h('p', { class: 'notice' }, t('Slut i lager just nu. Kom tillbaka snart!')),
+        ...nodes(
+          info.fitNote === undefined
+            ? null
+            : h(
+                'div',
+                { class: 'fit-note' },
+                h('span', { class: 'label' }, t('Passform')),
+                h('p', {}, t(info.fitNote)),
+              ),
+        ),
         h(
           'ul',
           { class: 'product-perks' },
-          h('li', {}, t('Betala enkelt med Swish')),
-          h('li', {}, t('Leverans med PostNord')),
-          h('li', {}, t('14 dagars ångerrätt')),
+          perk('swish', t('Betala enkelt med Swish')),
+          perk('truck', t('Leverans med PostNord')),
+          perk('return', t('14 dagars ångerrätt')),
         ),
         ...nodes(
           info.facts.length > 0
@@ -225,14 +285,33 @@ function renderProduct(product: Product): void {
                 'details',
                 { class: 'product-details', open: true },
                 h('summary', {}, t('Om produkten')),
-                h('ul', {}, ...info.facts.map((fact) => h('li', {}, fact))),
+                h('ul', {}, ...info.facts.map((fact) => h('li', {}, t(fact)))),
               )
             : null,
           info.sizeGuide === undefined ? null : sizeGuideSection(info.sizeGuide),
         ),
+        h(
+          'details',
+          { class: 'product-details' },
+          h('summary', {}, t('Leverans & retur')),
+          h(
+            'ul',
+            {},
+            h(
+              'li',
+              {},
+              t('Leverans med PostNord inom 1–3 arbetsdagar. Frakt {fee} kr.', {
+                fee: SHIPPING_FEE_SEK,
+              }),
+            ),
+            h('li', {}, t('14 dagars ångerrätt från att du fått paketet.')),
+            h('li', {}, h('a', { href: '/kopvillkor/' }, t('Läs köpvillkoren'))),
+          ),
+        ),
       ),
     ),
   );
+  if (inStock) document.body.append(stickyBuyBar(product, form, addButton));
 }
 
 function renderRelated(products: readonly Product[], current: Product): void {
