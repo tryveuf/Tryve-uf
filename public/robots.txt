@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /kassa/
+Disallow: /order/
+Disallow: /api/
+
+Sitemap: https://tryve.se/sitemap.xml

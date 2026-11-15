@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Produkter – Tryve UF</title>
+    <meta name="description" content="Alla produkter från Tryve UF: studentoverall, sprayfärg och spritpennor. Betala med Swish." />
+    <meta name="theme-color" content="#ffffff" />
+    <meta property="og:site_name" content="Tryve UF" />
+    <meta property="og:title" content="Produkter – Tryve UF" />
+    <meta property="og:description" content="Alla produkter från Tryve UF: studentoverall, sprayfärg och spritpennor. Betala med Swish." />
+    <meta property="og:locale" content="sv_SE" />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://tryve.se/og-bild.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/logo/favicon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/logo/apple-touch-icon.png" />
+    <link rel="preload" href="/api/products" as="fetch" crossorigin="anonymous" />
+    <link rel="stylesheet" href="/src/styles/main.css" />
+  </head>
+  <body>
+    <!-- @header -->
+    <main id="main">
+      <div class="container">
+        <header class="page-header">
+          <h1>Produkter</h1>
+          <p class="muted">Välj en produkt för att beställa. Osäker på storleken? Se <a href="/vanliga-fragor/#storleksguide">storleksguiden</a>.</p>
+        </header>
+        <a class="bundle-banner" href="/paket/"><strong>Studentpaketet – spara 10 %</strong><span>Overall, två sprayfärger och spritpennor. Välj storlek och färger själv →</span></a>
+        <div id="products" class="product-grid" aria-live="polite"></div>
+        <noscript><p class="notice">Slå på JavaScript för att se produkterna och beställa.</p></noscript>
+      </div>
+    </main>
+    <!-- @footer -->
+    <script type="module" src="/src/client/pages/shop.ts"></script>
+  </body>
+</html>
