@@ -4,7 +4,6 @@ import { formatSek } from '../shared/format.ts';
 import { MAX_QUANTITY } from '../shared/orderInput.ts';
 import { apiGet } from './api.ts';
 import { addToCart } from './cart.ts';
-import { colorSwatch } from './colorSwatch.ts';
 import { h } from './dom.ts';
 import { productGallery } from './gallery.ts';
 
@@ -22,21 +21,18 @@ export function availableSizes(product: Product): string[] {
   return product.sizes.filter((s) => s.available).map((s) => s.size);
 }
 
-/**
- * Har produkten något att välja mellan? Spritpennorna säljs som ett paket med
- * en enda variant, så där visas inget val av färg eller storlek.
- */
+/** Har produkten något att välja mellan? Med en enda variant visas inget val. */
 export function hasVariantChoice(product: Product): boolean {
   return product.sizes.length > 1;
 }
 
-/** "Storlekar XS–XL" för kläder, "5 färger" för sprayfärg och pennor. */
+/** T.ex. "Storlekar XS–XL". */
 function variantSummary(product: Product): string {
   const sizes = availableSizes(product);
   const first = sizes[0];
   const last = sizes.at(-1);
   if (first === undefined || last === undefined) return 'Slut i lager';
-  if (!hasVariantChoice(product)) return 'Säljs som paket';
+  if (!hasVariantChoice(product)) return first;
   if (product.variantLabel !== 'Storlek') {
     return sizes.length === 1
       ? first
@@ -47,8 +43,8 @@ function variantSummary(product: Product): string {
 }
 
 /**
- * Rullista med storlek/färg (bara det som finns i lager) och knappen "Lägg till".
- * Produkter utan val (paket) får bara knappen.
+ * Rullista med storlek (bara det som finns i lager) och knappen "Lägg till".
+ * Produkter med en enda variant får bara knappen.
  */
 function addToCartForm(product: Product): HTMLElement {
   const selectId = `variant-${product.id}`;
@@ -106,26 +102,6 @@ function addToCartForm(product: Product): HTMLElement {
   return form;
 }
 
-/** En rad med färgprickar för produkter med färgvarianter (t.ex. sprayfärgen). */
-function swatchRow(product: Product): HTMLElement | null {
-  const swatches = availableSizes(product).flatMap((size) => {
-    const swatch = colorSwatch(size);
-    if (swatch === null) return [];
-    swatch.setAttribute('title', size);
-    return [swatch];
-  });
-  if (swatches.length === 0) return null;
-  return h(
-    'div',
-    {
-      class: 'swatch-row',
-      role: 'img',
-      'aria-label': `Färger: ${availableSizes(product).join(', ')}`,
-    },
-    ...swatches,
-  );
-}
-
 export function productCard(product: Product): HTMLElement {
   const inStock = availableSizes(product).length > 0;
   return h(
@@ -143,7 +119,6 @@ export function productCard(product: Product): HTMLElement {
         h('span', { class: 'price' }, formatSek(product.priceSek)),
         h('span', { class: 'muted small' }, variantSummary(product)),
       ),
-      swatchRow(product),
       inStock
         ? addToCartForm(product)
         : h('span', { class: 'button button-secondary', 'aria-disabled': 'true' }, 'Slut i lager'),

@@ -1,6 +1,6 @@
 /**
- * Bildkarusell på produktkorten. Har produkten flera bilder (t.ex. overallens
- * fram-, bak- och sidovyer) visas pilar på bildens sidor och miniatyrer under.
+ * Bildkarusell på produktkorten. Har produkten flera bilder visas pilar på
+ * bildens sidor och miniatyrer under.
  * Bilderna ligger på rad i ett "spår" som glider i sidled, så att bytet blir en
  * mjuk övergång. På mobilen går det även att svepa. Användare som har valt
  * "minska rörelse" i sitt system får byten utan animation (se main.css).

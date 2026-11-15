@@ -1,5 +1,5 @@
 /**
- * Försäljningskälla. Läses från länkens ?kalla=… (t.ex. ?kalla=qr-skolan) så att
+ * Försäljningskälla. Läses från länkens ?kalla=… (t.ex. ?kalla=qr-butik) så att
  * vi ser vilken kanal som säljer bäst. Utan parameter blir källan "webb".
  */
 export const DEFAULT_SOURCE = 'webb';

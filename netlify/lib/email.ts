@@ -21,7 +21,7 @@ export async function sendEmail(email: Email): Promise<void> {
     );
     return;
   }
-  // Svar från kunden går till Tryve UF:s inkorg (SHOP_EMAIL, t.ex. Gmail), inte till
+  // Svar från kunden går till Tryves inkorg (SHOP_EMAIL, t.ex. Gmail), inte till
   // avsändaradressen – den måste ligga på den verifierade domänen och läses inte.
   const replyTo = email.replyTo ?? shopEmail();
   try {
@@ -45,7 +45,7 @@ export async function sendEmail(email: Email): Promise<void> {
   }
 }
 
-/** Tryve UF:s egen e-postadress (dit ordernotiser skickas). */
+/** Tryves egen e-postadress (dit ordernotiser skickas). */
 export function shopEmail(): string | undefined {
   return optionalEnv('SHOP_EMAIL');
 }

@@ -1,26 +1,18 @@
 <a class="skip-link" href="#main">Hoppa till innehållet</a>
-<header class="site-header">
-  <div class="announcement" id="announcement">
-    <p>
-      <span>Lanseringserbjudande: en återbetalning för en studentoverall görs till de fem första beställningarna.</span>
-      <a href="/#kampanj">Läs mer</a>
-    </p>
-    <button type="button" class="announcement-close" id="announcement-close" aria-label="Stäng erbjudandet">×</button>
-  </div>
+<header class="site-header" id="site-header">
   <div class="container header-inner">
-    <a class="logo" href="/" data-scroll-top aria-label="Tryve UF">
-      <img class="logo-mark" src="/logo/tryve-t.png" alt="" width="266" height="220" />
-      <span>Tryve UF</span>
-    </a>
-    <nav class="site-nav" aria-label="Huvudmeny">
+    <button type="button" class="icon-button menu-toggle" id="menu-toggle" aria-label="Meny" aria-expanded="false" aria-controls="site-nav">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 8h16M4 16h16" /></svg>
+    </button>
+    <nav class="site-nav" id="site-nav" aria-label="Huvudmeny">
       <a href="/bestall/">Produkter</a>
-      <a href="/paket/">Studentpaketet</a>
-      <a href="/klassbestallning/">Klassbeställning</a>
+      <a href="/bli-ambassador/">Bli ambassadör</a>
       <a href="/om-oss/">Om oss</a>
       <a href="/vanliga-fragor/">Frågor &amp; svar</a>
     </nav>
-    <a id="cart-link" class="button button-small header-cta" href="/kassa/" aria-label="Varukorg">
-      <span>Varukorg</span>
+    <a class="logo" href="/" data-scroll-top aria-label="Tryve – till startsidan">TRYVE</a>
+    <a id="cart-link" class="icon-button cart-link" href="/kassa/" aria-label="Varukorg">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" /></svg>
       <span id="cart-count" class="cart-count" hidden>0</span>
     </a>
   </div>

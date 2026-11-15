@@ -5,13 +5,7 @@ import {
   type SwishStart,
   SwishStartSchema,
 } from '../../shared/apiTypes.ts';
-import {
-  deliveryLabel,
-  pickupPlace,
-  shippingLabel,
-  statusLabel,
-  trackingUrl,
-} from '../../shared/delivery.ts';
+import { shippingLabel, statusLabel, trackingUrl } from '../../shared/delivery.ts';
 import {
   formatDateTime,
   formatPostalCode,
@@ -36,19 +30,13 @@ const STATUS_TEXT: Record<OrderStatus, string> = {
     'Tack! Vi har tagit emot din betalning. Nu packar vi din beställning och skickar den inom 1–3 arbetsdagar.',
   packad:
     'Tack! Vi har tagit emot din betalning. Nu packar vi din beställning och skickar den inom 1–3 arbetsdagar.',
-  skickad: 'Din beställning är skickad med PostNord. Grattis till studenten!',
-  levererad: 'Din beställning är levererad. Grattis till studenten!',
+  skickad: 'Din beställning är skickad med PostNord.',
+  levererad: 'Din beställning är levererad. Tack för att du handlar hos Tryve!',
   avbruten: 'Beställningen är avbruten. Kontakta oss om du har frågor.',
 };
 
-/** Statustexten, anpassad efter skolhämtning eller hemleverans. */
+/** Statustexten. Skickad utan kollinummer får en egen text. */
 function statusText(order: PublicOrder): string {
-  if (order.delivery === 'skola' && order.status === 'skickad') {
-    return `Din beställning är klar att hämta i ${pickupPlace(order)}. Ta med ordernumret.`;
-  }
-  if (order.delivery === 'skola' && order.status === 'levererad') {
-    return 'Du har hämtat din beställning. Grattis till studenten!';
-  }
   if (order.status === 'skickad' && order.trackingNumber === null) {
     return 'Din beställning är skickad med PostNord. Kollinumret för spårning dyker upp här så snart vi har registrerat det.';
   }
@@ -65,29 +53,20 @@ function orderStatusUrl(): string {
 }
 
 function details(order: PublicOrder): HTMLElement {
-  const isClass = order.kind === 'klass';
   const rows: [string, string][] = [
     ['Ordernummer', order.orderNumber],
     ['Beställd', formatDateTime(order.createdAt)],
-    ...(isClass
-      ? [['Klassbeställning', `${order.school ?? ''}`.trim() || 'Ja'] as [string, string]]
-      : []),
     ...order.items.map((item): [string, string] => [
       `${String(item.quantity)} st`,
-      isClass
-        ? `${item.productName}, ${item.size} – ${formatSek(item.unitPriceSek)}/st = ${formatSek(item.lineTotalSek)}`
-        : `${item.productName}, ${item.size} – ${formatSek(item.lineTotalSek)}`,
+      `${item.productName}, ${item.size} – ${formatSek(item.lineTotalSek)}`,
     ]),
     [
       'Adress',
       `${order.name}, ${order.street}, ${formatPostalCode(order.postalCode)} ${order.city}`,
     ],
     ['E-post', order.email],
-    ['Leverans', deliveryLabel(order)],
+    ['Leverans', 'PostNord'],
     ['Frakt', shippingLabel(order.shippingSek)],
-    ...(order.bundleDiscountSek > 0
-      ? [['Paketrabatt 10 %', `−${formatSek(order.bundleDiscountSek)}`] as [string, string]]
-      : []),
     ['Att betala', formatSek(order.totalSek)],
   ];
   const tracking: [string, Node][] =
@@ -325,16 +304,14 @@ function paymentSection(order: PublicOrder): HTMLElement {
 type TrackStep = { label: string; hint: string };
 
 /**
- * Stegen i "Följ din order": beställd, betald och skickad (eller klar att
- * hämta). Därefter visar PostNords spårning var paketet är.
+ * Stegen i "Följ din order": beställd, betald och skickad. Därefter visar
+ * PostNords spårning var paketet är.
  */
-function trackSteps(order: PublicOrder): TrackStep[] {
+function trackSteps(): TrackStep[] {
   return [
     { label: 'Beställning mottagen', hint: 'Väntar på din Swish-betalning.' },
     { label: 'Betalning bekräftad', hint: 'Vi packar din beställning.' },
-    order.delivery === 'skola'
-      ? { label: 'Klar att hämta', hint: `Hämta i ${pickupPlace(order)}.` }
-      : { label: 'Skickad med PostNord', hint: 'Följ paketet med kollinumret.' },
+    { label: 'Skickad med PostNord', hint: 'Följ paketet med kollinumret.' },
   ];
 }
 
@@ -357,7 +334,7 @@ function trackingLink(trackingNumber: string): HTMLAnchorElement {
 /** "Följ din order": vilka steg som är klara och vilket som är aktuellt. */
 function tracker(order: PublicOrder): HTMLElement | null {
   if (order.status === 'avbruten') return null;
-  const steps = trackSteps(order);
+  const steps = trackSteps();
   const current = stepIndex(order.status);
   return h(
     'section',
@@ -434,14 +411,10 @@ function heading(order: PublicOrder): string {
 function render(order: PublicOrder): void {
   const unpaid = order.status === 'vantar_betalning';
   shownTrackingNumber = order.trackingNumber;
-  document.title = `${unpaid ? 'Betala' : 'Order'} ${order.orderNumber} – Tryve UF`;
+  document.title = `${unpaid ? 'Betala' : 'Order'} ${order.orderNumber} – Tryve`;
   container.replaceChildren(
     ...nodes(
-      h(
-        'p',
-        { class: 'eyebrow' },
-        `${order.kind === 'klass' ? 'Klassbeställning' : 'Order'} ${order.orderNumber}`,
-      ),
+      h('p', { class: 'eyebrow' }, `Order ${order.orderNumber}`),
       h('h1', {}, heading(order)),
       h(
         'p',
@@ -449,7 +422,7 @@ function render(order: PublicOrder): void {
         h(
           'span',
           { class: 'status-badge', 'data-status': order.status },
-          statusLabel(order.status, order.delivery),
+          statusLabel(order.status),
         ),
       ),
       h('p', { 'aria-live': 'polite' }, statusText(order)),
@@ -482,10 +455,8 @@ function schedulePoll(currentStatus: OrderStatus, delayMs: number): void {
 /** Ordern är klar och ändras inte mer – då behöver sidan inte fråga igen. */
 function isFinal(order: PublicOrder): boolean {
   if (order.status === 'levererad' || order.status === 'avbruten') return true;
-  // Skickad: fortsätt fråga tills kollinumret finns (gäller inte skolhämtning).
-  return (
-    order.status === 'skickad' && (order.delivery === 'skola' || order.trackingNumber !== null)
-  );
+  // Skickad: fortsätt fråga tills kollinumret finns.
+  return order.status === 'skickad' && order.trackingNumber !== null;
 }
 
 /** Hur ofta sidan frågar om ny status. Swish Handel bekräftar på sekunder. */

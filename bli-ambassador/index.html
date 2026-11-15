@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bli ambassadör – Tryve</title>
+    <meta name="description" content="Bli ambassadör för Tryve och en del av vår familj. Skicka en ansökan så hör vi av oss." />
+    <meta name="theme-color" content="#ffffff" />
+    <meta property="og:site_name" content="Tryve" />
+    <meta property="og:title" content="Bli ambassadör – Tryve" />
+    <meta property="og:description" content="Bli ambassadör för Tryve och en del av vår familj. Skicka en ansökan så hör vi av oss." />
+    <meta property="og:locale" content="sv_SE" />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://tryve.se/og-bild.png" />
+    <link rel="icon" href="/logo/favicon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/logo/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/src/styles/main.css" />
+  </head>
+  <body>
+    <!-- @header -->
+    <main id="main">
+      <div class="container narrow">
+        <header class="page-header center">
+          <img class="ambassador-mark" src="/logo/tryve-t.png" alt="" width="266" height="220" />
+          <p class="eyebrow">Ambassadör</p>
+          <h1>Bli ambassadör och en del av vår familj</h1>
+          <p class="muted">Fyll i formuläret så går vi igenom din ansökan och hör av oss via e-post. Alla fält utom meddelandet är obligatoriska.</p>
+        </header>
+
+        <noscript><p class="notice">Slå på JavaScript för att kunna skicka ansökan.</p></noscript>
+
+        <div id="ambassador-done" class="notice notice-ok" role="status" tabindex="-1" hidden>
+          <strong>Tack för din ansökan!</strong>
+          <p>Vi har skickat en bekräftelse till din e-post och hör av oss så snart vi har gått igenom den.</p>
+        </div>
+
+        <form id="ambassador-form" class="form" novalidate>
+          <div id="form-errors" class="notice notice-error" role="alert" tabindex="-1" hidden></div>
+
+          <fieldset>
+            <legend>Om dig</legend>
+            <div class="field-row">
+              <div class="field">
+                <label for="firstName">Förnamn</label>
+                <input id="firstName" name="firstName" type="text" autocomplete="given-name" maxlength="60" aria-describedby="firstName-error" required />
+                <p id="firstName-error" class="field-error" hidden></p>
+              </div>
+              <div class="field">
+                <label for="lastName">Efternamn</label>
+                <input id="lastName" name="lastName" type="text" autocomplete="family-name" maxlength="60" aria-describedby="lastName-error" required />
+                <p id="lastName-error" class="field-error" hidden></p>
+              </div>
+            </div>
+            <div class="field">
+              <label for="email">E-post</label>
+              <input id="email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" placeholder="namn@exempel.se" aria-describedby="email-error" required />
+              <p id="email-error" class="field-error" hidden></p>
+            </div>
+            <div class="field">
+              <label for="city">Stad</label>
+              <input id="city" name="city" type="text" autocomplete="address-level2" maxlength="60" aria-describedby="city-error" required />
+              <p id="city-error" class="field-error" hidden></p>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Dina kanaler</legend>
+            <div class="field">
+              <label for="instagram">Instagram</label>
+              <div class="input-prefix">
+                <span aria-hidden="true">@</span>
+                <input id="instagram" name="instagram" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="60" placeholder="dittnamn" aria-describedby="instagram-hint instagram-error" required />
+              </div>
+              <p id="instagram-hint" class="hint">Kontot måste vara offentligt, inte privat.</p>
+              <p id="instagram-error" class="field-error" hidden></p>
+            </div>
+            <div class="field">
+              <label for="message">Varför vill du bli ambassadör? <span class="optional">(valfritt)</span></label>
+              <textarea id="message" name="message" maxlength="1000" aria-describedby="message-error"></textarea>
+              <p id="message-error" class="field-error" hidden></p>
+            </div>
+          </fieldset>
+
+          <!-- Honeypot mot spam: lämna tomt. Dolt för människor. -->
+          <div class="hp-field" aria-hidden="true">
+            <label for="website">Webbplats</label>
+            <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <div class="field">
+            <label class="checkbox">
+              <input id="acceptTerms" name="acceptTerms" type="checkbox" aria-describedby="acceptTerms-error" required />
+              <span>Jag godkänner att mina uppgifter behandlas enligt <a href="/integritetspolicy/" target="_blank" rel="noopener">integritetspolicyn</a>.</span>
+            </label>
+            <p id="acceptTerms-error" class="field-error" hidden></p>
+          </div>
+
+          <div>
+            <button id="submit" class="button button-large" type="submit">Skicka ansökan</button>
+          </div>
+        </form>
+      </div>
+    </main>
+    <!-- @footer -->
+    <script type="module" src="/src/client/pages/ambassador.ts"></script>
+  </body>
+</html>

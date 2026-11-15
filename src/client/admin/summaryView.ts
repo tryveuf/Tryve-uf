@@ -1,4 +1,4 @@
-/** Fliken "Sammanställning": nyckeltal och tabeller per storlek, klass och källa. */
+/** Fliken "Sammanställning": nyckeltal och tabeller per produkt, storlek och källa. */
 import type { Order } from '../../shared/apiTypes.ts';
 import { formatSek } from '../../shared/format.ts';
 import { byId, h } from '../dom.ts';
@@ -85,16 +85,10 @@ export function renderSummary(orders: readonly Order[]): void {
       'div',
       { class: 'summary-grid' },
       table('Per produkt', 'Produkt', s.byProduct),
-      table('Per leverans / skola', 'Leverans', s.byDelivery),
       table('Per kanal', 'Kanal', s.byChannel),
-      table('Per storlek / färg', 'Storlek/färg', s.bySize),
-      table('Per klass', 'Klass', s.byClass),
+      table('Per storlek', 'Storlek', s.bySize),
       table('Per källa / QR-kod', 'Källa', s.bySource),
     ),
-    table(
-      'Per produkt och storlek/färg (inköp och packning)',
-      'Produkt – storlek/färg',
-      s.byProductSize,
-    ),
+    table('Per produkt och storlek (inköp och packning)', 'Produkt – storlek', s.byProductSize),
   );
 }

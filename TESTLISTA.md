@@ -22,43 +22,33 @@ Gå igenom hela listan på den publicerade sajten (eller en deploy preview) **b�
 
 ## Butiken
 
-- [ ] Startsidan visar utvalda produkter. Knappen **Beställ nu** leder till produkterna.
+- [ ] Startsidan visar loggan, rubriken och utvalda produkter. Knappen **Handla nu** leder till produkterna.
 - [ ] Produktsidan visar alla aktiva produkter med pris och storlekar.
 - [ ] En produkt där alla storlekar har lager 0 visar **Slut i lager** och går inte att beställa.
 - [ ] Sidorna fungerar i både stående och liggande läge på mobilen, utan sidledsscroll.
-- [ ] Menyn, sidfotens länkar och FAQ-sektionerna fungerar.
-- [ ] Tryve-loggan (T-märket) syns i sidhuvud och sidfot, hela loggan på startsidan, och T-ikonen i webbläsarfliken.
-- [ ] Typsnitten laddas: rubriker och text i Inter, "TRYVE UF" och små etiketter i det breda Michroma. Inga fel om typsnitt i webbläsarens konsol.
+- [ ] TRYVE står exakt i mitten av sidhuvudet på både mobil och dator. Varukorgen är en ikon till höger med ett litet svart antal.
+- [ ] Mobil: menyknappen till vänster fäller ut länkarna (Produkter, Bli ambassadör, Om oss, Frågor & svar). Escape och ett klick på en länk stänger menyn. Dator: länkarna står till vänster.
+- [ ] Sidfotens länkar och FAQ-sektionerna fungerar.
+- [ ] Hela loggan syns på startsidan och 404-sidan, T-märket på ambassadörssidan och i webbläsarfliken. Ingenstans står "Tryve UF" utom i köpvillkoren och integritetspolicyn (företagsnamnet).
+- [ ] Typsnitten laddas: rubriker och text i Inter, "TRYVE" och små etiketter i det breda Michroma. Inga fel om typsnitt i webbläsarens konsol.
 - [ ] Tabba med tangentbordet till en svart knapp: den blir rak och får en tydlig fokusram.
 
 ## Produktsidor
 
 - [ ] Klick på produktens namn eller bild (på startsidan och produktsidan) öppnar `/produkt/?id=…`.
-- [ ] Produktsidan visar stora bilder, pris, beskrivning, storlek/färg som knappar (slut i lager överstruket), antal och **Lägg i varukorgen**.
-- [ ] **Lägg i varukorgen** utan vald storlek/färg ger "Välj … först". Med val läggs rätt antal till och siffran i sidhuvudet ökar.
-- [ ] "Om produkten" och storleksguiden (overallen) stämmer. Fyll i material och tvättråd i `src/client/productInfo.ts`.
+- [ ] Produktsidan visar stora bilder, pris, beskrivning, storlek som knappar (slut i lager överstruket), antal och **Lägg i varukorgen**.
+- [ ] **Lägg i varukorgen** utan vald storlek ger "Välj … först". Med val läggs rätt antal till och siffran i sidhuvudet ökar.
+- [ ] Produkt 1 kostar 450 kr och finns i XS–XL. Fyll i riktigt namn, text och bild i Supabase, och material och storleksguide i `src/client/productInfo.ts`.
 - [ ] "Passar bra ihop med" visar de andra produkterna.
 - [ ] En felaktig länk (`/produkt/?id=finns-inte`) visar "Produkten hittades inte".
 - [ ] På dator ligger bilderna till vänster och köpdelen till höger. På mobil ligger de under varandra.
 
-## Klassbeställning
-
-- [ ] `/klassbestallning/` nås från menyn, startsidan och sidfoten.
-- [ ] Varje storlek och färg i lager har en rad med − / + och ett sifferfält. Det går att skriva t.ex. 12 direkt.
-- [ ] Under 25 overaller visar sammanfattningen "X av 25 overaller" och ordinarie priser.
-- [ ] Vid 25 overaller eller fler visas "Klasspris!", besparingen och det överstrukna ordinarie priset. Totalen stämmer med klasspriserna i Supabase.
-- [ ] Skola och mobilnummer krävs. Utan någon vara visas "Fyll i antal för minst en vara".
-- [ ] En klassbeställning med t.ex. 30 overaller skapar **en** order. Orderbekräftelsen visar "Klassbeställning", skolan och styckpris per rad, och Swish-beloppet är hela summan.
-- [ ] Priserna i ordern (Supabase → `order_items`) är klasspris när det gäller och ordinarie pris annars. Det är databasen som bestämmer.
-- [ ] I admin syns märket **Klassbeställning**, filtret "Klassbeställningar" fungerar och CSV:n har kolumnerna Typ och Skola.
-- [ ] Notisen till `SHOP_EMAIL` har ämnet "Ny klassbeställning …".
-
 ## Varukorg
 
-- [ ] Overallen visar fyra bilder (fram, bak, två sidor). Pilarna på bildens sidor glider mjukt till nästa och föregående bild, och efter sista bilden börjar den om. Miniatyrerna och piltangenterna fungerar också.
+- [ ] En produkt med flera bilder (kolumnen `gallery`) visar pilar. Pilarna på bildens sidor glider mjukt till nästa och föregående bild, och efter sista bilden börjar den om. Miniatyrerna och piltangenterna fungerar också.
 - [ ] På mobilen går det att svepa mellan bilderna, och sidan scrollar fortfarande uppåt och nedåt som vanligt.
-- [ ] Rullistan på varje produkt visar bara storlekar/färger som finns i lager. **Lägg till** utan val ger "Välj … först".
-- [ ] Att lägga till overall, sprayfärg och pennor ökar siffran på **Varukorg** i sidhuvudet. På mobilen syns raden "Till kassan" längst ner.
+- [ ] Rullistan på varje produkt visar bara storlekar som finns i lager. **Lägg till** utan val ger "Välj … först".
+- [ ] Att lägga till produkter ökar siffran på varukorgsikonen i sidhuvudet. På mobilen syns raden "Till kassan" längst ner.
 - [ ] Varukorgen finns kvar efter omladdning av sidan och i en ny flik.
 - [ ] I kassan fungerar + / − och **Ta bort**, och totalen räknas om. En tom varukorg visar "Varukorgen är tom".
 - [ ] Sätt lagret för en vara i varukorgen till 0 i Supabase och skicka: ingen order skapas, och meddelandet säger vilken vara som tagit slut.
@@ -66,12 +56,7 @@ Gå igenom hela listan på den publicerade sajten (eller en deploy preview) **b�
 
 ## Kassan och validering
 
-- [ ] /paket/: välj storlek och två färger. Fyra rader hamnar i varukorgen, och kassan visar "Studentpaketet −10 %" (63 kr). Ordern i Supabase har samma rabatt.
-- [ ] Kassan: utan kryss i "Jag går på Elof Lindälvs gymnasium" är frakten 49 kr. Med kryss blir frakten Gratis, texten säger skolcaféet, och ordern visar "Hämtas i skolcaféet på Elof Lindälvs gymnasium".
-- [ ] Krysset på lanseringserbjudandet döljer raden, och den förblir dold på andra sidor.
-- [ ] Klassbeställning med postnummer utanför Kungsbacka: "Hämta på en skola i Kungsbacka" går inte att välja.
-- [ ] Klassbeställning med postnummer 434 30: skolvalet visas, listan med gymnasieskolor visas och frakten blir Gratis. Utan vald skola visas "Välj vilken skola …".
-- [ ] Skolan och frakten syns i orderbekräftelsen, mejlet, admin och CSV:n, och Swish-beloppet är varor + frakt.
+- [ ] Kassan visar frakt 49 kr, och Swish-beloppet i ordern är varor + frakt.
 - [ ] Att skicka ett tomt formulär ger svenska felmeddelanden vid varje fält och en sammanfattning högst upp.
 - [ ] Felaktig e-post (`test@`), postnummer med 4 siffror, namn utan efternamn och felaktigt mobilnummer ger tydliga fel.
 - [ ] Det går inte att beställa utan att kryssa i godkännandet av köpvillkoren.
@@ -85,9 +70,17 @@ Gå igenom hela listan på den publicerade sajten (eller en deploy preview) **b�
 - [ ] En testbeställning ger ordernummer `TU-2026-0001` (sedan 0002 …) och leder till orderbekräftelsen.
 - [ ] Lagret i Supabase ändras **inte** när en order skapas. När ordern sätts till Betald minskar lagret med rätt antal. Tabellen `order_items` har en rad per vara.
 - [ ] Kunden får ett bekräftelsemejl (inte i skräpposten) med ordernummer, sammanfattning och Swish-instruktioner.
-- [ ] Tryve UF får en notis till `SHOP_EMAIL`.
+- [ ] Tryve får en notis till `SHOP_EMAIL`.
 - [ ] Länken i mejlet öppnar orderbekräftelsen.
 - [ ] En ändrad länk (fel token) ger "Vi hittar inte beställningen".
+
+## Bli ambassadör
+
+- [ ] `/bli-ambassador/` nås från menyn, startsidan och sidfoten.
+- [ ] Ett tomt formulär ger svenska fel vid varje fält och en sammanfattning högst upp.
+- [ ] Instagram går att skriva som `@namn`, `namn` eller en länk till profilen. Otillåtna tecken (t.ex. å) ger ett tydligt fel.
+- [ ] En korrekt ansökan visar "Tack för din ansökan!", hamnar i Supabase → `ambassador_applications`, och ger kvitto till den sökande och notis till `SHOP_EMAIL`.
+- [ ] Samma e-post igen samma dygn ger "Vi har redan fått din ansökan".
 
 ## Swish läge A
 
@@ -109,10 +102,10 @@ Gå igenom hela listan på den publicerade sajten (eller en deploy preview) **b�
 
 ## QR-koder
 
-- [ ] Skapa en QR-affisch för t.ex. `skolan` och ladda ner både PNG och PDF.
+- [ ] Skapa en QR-affisch för t.ex. `butik` och ladda ner både PNG och PDF.
 - [ ] PDF:en skrivs ut skarpt i A4 och A5.
-- [ ] Den utskrivna koden skannad med iPhone och Android leder till `/bestall/?kalla=qr-skolan`, och sidan laddar snabbt på mobildata.
-- [ ] En beställning via QR-koden får källan `qr-skolan` i admin, även om man först klickar runt på sajten.
+- [ ] Den utskrivna koden skannad med iPhone och Android leder till `/bestall/?kalla=qr-butik`, och sidan laddar snabbt på mobildata.
+- [ ] En beställning via QR-koden får källan `qr-butik` i admin, även om man först klickar runt på sajten.
 - [ ] En beställning direkt via sajten får källan `webb`.
 
 ## Admin
@@ -120,13 +113,12 @@ Gå igenom hela listan på den publicerade sajten (eller en deploy preview) **b�
 - [ ] Fel lösenord ger "Fel användarnamn eller lösenord". Efter för många försök kommer meddelandet om att vänta.
 - [ ] Inloggning som `admin` visar riktiga ordrar.
 - [ ] Inloggning som `demo` visar bannern **Demoläge** och bara påhittade namn (`@example.com`). Statusändringar sparas inte.
-- [ ] Sök, alla filter (status, klass, storlek, källa) och sortering på kolumnrubriker fungerar.
+- [ ] Sök, alla filter (status, vara, källa) och sortering på kolumnrubriker fungerar.
 - [ ] **Avbruten** frågar om bekräftelse. Var ordern betald läggs varan tillbaka i lager.
-- [ ] Sammanställningen visar rätt antal per storlek, klass och källa och rätt totalsumma.
+- [ ] Sammanställningen visar rätt antal per produkt, storlek och källa och rätt totalsumma.
 - [ ] CSV-exporten öppnas i Excel med å, ä, ö och rätt kolumner.
-- [ ] Filtrera på "Betald" och tryck **Skriv ut ordrar**: en packsedel per order (ordernummer, leverans/skola, varor med kryssrutor, totalt), och ingen sedel delas mellan två sidor.
+- [ ] Filtrera på "Betald" och tryck **Skriv ut ordrar**: en packsedel per order (ordernummer, adress, varor med kryssrutor, totalt), och ingen sedel delas mellan två sidor.
 - [ ] **Ta bort** på en testorder: bekräftelserutan visas, ordern försvinner och senare ordrar samma år får ett nummer lägre (0009 blir 0008). Kundens gamla länk till ordersidan fungerar fortfarande.
-- [ ] Overallen går att beställa i alla storlekar oavsett antal (obegränsat lager), medan sprayfärg och pennor fortfarande stoppas när lagret är slut.
 - [ ] **Logga ut** fungerar. Att sedan gå tillbaka till `/admin/` kräver ny inloggning.
 
 ## Efter lansering

@@ -1,6 +1,6 @@
-# Tryve UF – webbshop
+# Tryve – webbshop
 
-Webbshop för UF-företaget Tryve UF. Kunderna beställer på mobilen, eller via en QR-kod på skolan eller en mässa, och betalar med Swish. Ni hanterar ordrarna i en inloggningsskyddad adminpanel.
+Webbshop för UF-företaget Tryve. Kunderna beställer på mobilen, eller via en QR-kod i en butik eller på en mässa, och betalar med Swish. Ni hanterar ordrarna i en inloggningsskyddad adminpanel.
 
 Guiden är skriven för dig som inte har gjort så här förut. Följ stegen i ordning.
 
@@ -52,7 +52,7 @@ Innan lansering: gå igenom [TESTLISTA.md](TESTLISTA.md).
 
 **Köpflödet:**
 
-1. Kunden väljer storlek eller färg på `/bestall/` och trycker **Lägg till**. Hen kan lägga flera produkter i varukorgen, t.ex. overall, sprayfärg och pennor. Varukorgen sparas i webbläsaren.
+1. Kunden väljer storlek på `/bestall/` och trycker **Lägg till**. Hen kan lägga flera produkter och storlekar i varukorgen. Varukorgen sparas i webbläsaren.
 2. I `/kassa/` ändrar kunden antal, fyller i sina uppgifter och skickar beställningen.
 3. Servern kontrollerar uppgifterna, minskar lagret för **alla** varor i samma transaktion och skapar **en** order med status **Väntar på betalning** och ordernummer, t.ex. `TU-2026-0001`. Har en vara hunnit ta slut skapas ingen order, och kunden får veta vilken vara det gäller.
 4. Kunden får ett bekräftelsemejl och kommer till `/order/`, där hen trycker **Betala med Swish**. Det är **en** betalning för hela varukorgen:
@@ -85,9 +85,10 @@ Innan lansering: gå igenom [TESTLISTA.md](TESTLISTA.md).
 tryve.se/
 ├── index.html                 Startsida
 ├── bestall/index.html         Produkter (hit leder QR-koderna)
-├── produkt/index.html         Egen sida per produkt: /produkt/?id=studentoverall
+├── produkt/index.html         Egen sida per produkt: /produkt/?id=produkt-1
 ├── kassa/index.html           Beställningsformulär
 ├── order/index.html           Orderbekräftelse + Swish-betalning
+├── bli-ambassador/index.html  Ansökan för ambassadörer
 ├── om-oss/  vanliga-fragor/  kopvillkor/  integritetspolicy/
 ├── admin/index.html           Adminpanel (dold, inloggning krävs)
 ├── 404.html                   "Sidan finns inte"
@@ -109,7 +110,7 @@ tryve.se/
 │       └── swish/             manual.ts = läge A, commerce.ts = läge B
 ├── supabase/
 │   ├── schema.sql             Tabeller, databasfunktioner och behörigheter
-│   └── seed.sql               Exempelprodukter
+│   └── seed.sql               Produkten (Produkt 1, 450 kr)
 ├── scripts/hashPassword.ts    Skapar lösenordshash till adminkontot
 ├── netlify.toml               Netlify-inställningar (bygg, säkerhetsrubriker)
 ├── .env.example               Mall för miljövariabler
@@ -205,7 +206,7 @@ pnpm test
    git add .
    ```
    ```bash
-   git commit -m "Första versionen av Tryve UF"
+   git commit -m "Första versionen av Tryve"
    ```
    ```bash
    git branch -M main
@@ -245,7 +246,7 @@ Lägg in dem i Netlify: **Site configuration → Environment variables → Add a
 | `SWISH_MODE` | `manual` (läge A) eller `commerce` (läge B) | Nej |
 | `SWISH_PAYEE` | Ert Swish-nummer, 10 siffror | Nej |
 | `RESEND_API_KEY` | Resend → API Keys | **Ja** |
-| `EMAIL_FROM` | `Tryve UF <order@tryve.se>` | Nej |
+| `EMAIL_FROM` | `Tryve <order@tryve.se>` | Nej |
 | `SHOP_EMAIL` | `kontakt@tryve.se` – hit kommer notiser om nya ordrar och kundernas svar | Nej |
 | `DATA_RETENTION_MONTHS` | `6` | Nej |
 | `VITE_SITE_URL` | `https://tryve.se` (QR-affischernas adress) | Nej |
@@ -309,7 +310,7 @@ Netlify skaffar ett gratis certifikat från Let's Encrypt automatiskt när DNS p
 1. Skapa konto på <https://resend.com> → **Domains → Add domain → `tryve.se`** (region EU).
 2. Resend visar några DNS-poster (TXT för SPF/DKIM, ev. MX för en underdomän). Lägg in dem där er DNS ligger: hos Loopia (alternativ 1) eller i Netlify DNS (alternativ 2). Det skyddar mot att mejlen hamnar i skräpposten.
 3. När domänen är **Verified**: **API Keys → Create API Key** (behörighet *Sending access*) → lägg in som `RESEND_API_KEY` i Netlify.
-4. `EMAIL_FROM` måste vara en adress på den verifierade domänen, t.ex. `Tryve UF <order@tryve.se>`. Den adressen behöver inte ha någon inkorg. Svarar en kund på ett mejl hamnar svaret hos `SHOP_EMAIL` (kontakt@tryve.se). En Gmail-adress kan **inte** vara avsändare via Resend, eftersom Resend bara skickar från domäner ni själva äger.
+4. `EMAIL_FROM` måste vara en adress på den verifierade domänen, t.ex. `Tryve <order@tryve.se>`. Den adressen behöver inte ha någon inkorg. Svarar en kund på ett mejl hamnar svaret hos `SHOP_EMAIL` (kontakt@tryve.se). En Gmail-adress kan **inte** vara avsändare via Resend, eftersom Resend bara skickar från domäner ni själva äger.
 
 Mejl som skickas:
 - **"Orderbekräftelse … – väntar på betalning"** direkt när ordern skapas, med sammanfattning, Swish-länk och knappen **Följ din order**. Det står inget tack än, eftersom kunden inte har betalat. Orderbekräftelsesidan visar stegen Steg 1–3: Beställning mottagen → Betalning bekräftad → Skickad med PostNord (eller Klar att hämta), med kollinumret som länk till PostNords spårning och uppdateras automatiskt när ni ändrar status i admin.
@@ -323,9 +324,9 @@ Mejl som skickas:
 
 All Swish-kod finns i `netlify/lib/swish/`. Resten av koden pratar bara med `swishProvider()`, så **byte av läge = byt miljövariabeln `SWISH_MODE`**.
 
-### Läge A – Swish Företag (det här kör Tryve UF)
+### Läge A – Swish Företag (det här kör Tryve)
 
-> **Beslut 2026-10-22:** banken erbjuder inte Swish Handel till Tryve UF, så sajten kör läge A med manuell avstämning. Koden för läge B ligger kvar men används inte så länge `SWISH_MODE` inte är `commerce`.
+> **Beslut 2026-10-22:** banken erbjuder inte Swish Handel till Tryve, så sajten kör läge A med manuell avstämning. Koden för läge B ligger kvar men används inte så länge `SWISH_MODE` inte är `commerce`.
 
 **Daglig avstämning (5 min):**
 1. Öppna Swish Företag-appen och gå igenom dagens inbetalningar.
@@ -369,51 +370,35 @@ Så fungerar det: när kunden trycker **Betala** skapar `netlify/functions/swish
 
 Adminpanelen → fliken **QR-koder**:
 
-1. Skriv plats/event, t.ex. `skolan`. Koden leder då till `https://tryve.se/bestall/?kalla=qr-skolan`. Lämna tomt för en allmän kod (`?kalla=qr`).
+1. Skriv plats/event, t.ex. `butik`. Koden leder då till `https://tryve.se/bestall/?kalla=qr-butik`. Lämna tomt för en allmän kod (`?kalla=qr`).
 2. Ändra rubrik och underrubrik, och välj **A4** (affisch) eller **A5** (bordsskylt).
 3. **Ladda ner PNG** (för sociala medier och digitala skärmar) eller **Ladda ner PDF** (för utskrift).
 
-Alla ordrar märks med sin källa. Ordrar via sajten får `webb` och ordrar via QR-koder `qr`, `qr-skolan`, `qr-massa` osv. Under **Sammanställning → Per kanal / Per källa** ser ni vilken kanal och vilken plats som säljer bäst. Källan följer med även om kunden klickar runt på sajten innan hen beställer.
+Alla ordrar märks med sin källa. Ordrar via sajten får `webb` och ordrar via QR-koder `qr`, `qr-butik`, `qr-massa` osv. Under **Sammanställning → Per kanal / Per källa** ser ni vilken kanal och vilken plats som säljer bäst. Källan följer med även om kunden klickar runt på sajten innan hen beställer.
 
 **Testa alltid en utskriven QR-kod med en mobil innan ni sätter upp den.**
 
 ---
 
-## 13b. Klassbeställning
+## 13b. Bli ambassadör
 
-`/klassbestallning/` är till för klassrepresentanter. De fyller i antal overaller per storlek, antal sprayburkar per färg och antal pennset, plus kontaktuppgifter, skola, klass och leveransadress. Allt blir **en order**, som betalas med en Swish-betalning.
+`/bli-ambassador/` har ett ansökningsformulär för den som vill bli ambassadör: förnamn, efternamn, e-post, stad, Instagramkonto och ett valfritt meddelande.
 
-- **Klasspris:** med minst **25 overaller** i beställningen gäller klasspris på alla varor som har ett sådant. Klasspriset står i kolumnen `bulk_price_sek` i `products` (Supabase → Table Editor). Tomt betyder ingen rabatt på den varan.
-- **Gränsen 25** står på två ställen, som måste ändras tillsammans: i `create_order` i `supabase/schema.sql` (det riktiga priset) och i `src/shared/classOrder.ts` (det som visas på sidan).
-- En klassbeställning får ha upp till 500 st av samma vara. En vanlig varukorg får ha högst 10.
-- Klassbeställningar märks **Klassbeställning** i adminpanelen. Välj "Klassbeställningar" under **Typ / källa** för att se bara dem.
-- Kontrollera att lagret räcker innan stora klasser beställer. Om en storlek inte räcker skapas ingen order, och klassrepresentanten får veta vilken vara det gäller.
-
-## 13e. Studentpaketet (10 % rabatt)
-
-- Sidan `/paket/` låter kunden välja overallens storlek och två sprayfärger. Overall, sprayfärger och spritpennor läggs i varukorgen.
-- För varje **komplett paket** (1 overall + 2 sprayfärger + 1 spritpennor) i en vanlig beställning dras **10 %** av paketets pris. Det fungerar även om kunden lägger varorna i varukorgen var för sig.
-- Rabatten räknas i `create_order` i `supabase/schema.sql` och visas i kassan via `src/shared/bundle.ts`. Ändra på båda ställena. Klassbeställningar får ingen paketrabatt, eftersom de har klasspris.
+- Ansökan sparas i tabellen `ambassador_applications` i Supabase (Table Editor), och en notis mejlas till `SHOP_EMAIL`. Den som söker får ett kvitto via e-post. Svara på notismejlet för att svara den sökande direkt.
+- Samma e-postadress kan bara söka en gång per dygn, och en IP-adress högst 3 gånger per timme (`netlify/lib/rateLimit.ts`).
+- Ansökningar raderas automatiskt efter `DATA_RETENTION_MONTHS` månader (standard 6) av den nattliga funktionen `dailyMaintenance`.
+- Det finns inget inloggat ambassadörskonto ännu, så formuläret frågar inte efter något lösenord. Valideringen finns i `src/shared/ambassadorInput.ts` och sidan i `src/client/pages/ambassador.ts`.
 
 ## 13f. Synlighet på Google
 
 - `public/sitemap.xml` listar alla publika sidor, och `robots.txt` pekar på den. Lägg till sajten i Google Search Console och skicka in sitemapen efter driftsättningen.
 - Startsidan har butiksdata och produktsidorna har produktdata (schema.org), så att Google kan visa pris och lager.
 
-## 13d. Kampanj för de första kunderna
-
-- De **5 första vanliga beställningarna** som innehåller en overall får **en återbetalning för en overall** (en per order). Alla betalar fullt pris. Ordern märks "Återbetala en overall" i admin med beloppet, och ni gör återbetalningen när betalningen är registrerad.
-- De **5 första klassbeställningarna** får **ett flak Celsius**. Det syns som en gul etikett "Flak Celsius" i admin och på packsedeln, så glöm inte att packa med det.
-- Samma e-postadress kan bara få kampanjen en gång. Obetalda ordrar avbryts automatiskt efter 7 dagar (dailyMaintenance), och avbrutna ordrar räknas inte, så platsen går vidare till nästa kund. Räkningen sker i `create_order` i `supabase/schema.sql`, och texten på startsidan står i `index.html`. Ta bort rutan där när kampanjen är slut.
-
 ## 13c. Leverans
 
-Vanliga beställningar skickas hem (49 kr). Elever på Elof Lindälvs gymnasium kan kryssa i att de hämtar gratis i skolcaféet (`PICKUP_SCHOOL` i `src/shared/delivery.ts`, och samma namn i `create_order`). Klassbeställningar kan välja skola:
+Alla beställningar skickas hem med PostNord för 49 kr. Fraktpriset står på två ställen som måste ändras tillsammans: `SHIPPING_FEE_SEK` i `src/shared/delivery.ts` och `create_order` i `supabase/schema.sql` (det riktiga priset).
 
-- **Leverans till en skola i Kungsbacka (gratis, bara klassbeställningar).** Valet blir klickbart när klassrepresentanten skriver ett postnummer i Kungsbacka kommun (434 xx, 439 xx, 429 3x–4x). Då visas en lista med gymnasieskolorna, och representanten klickar i skolan. Skolan syns i admin (blå etikett under adressen) och i CSV-kolumnen Leverans. Listan ändras i `src/shared/delivery.ts`.
-- **Hemleverans (49 kr, klassbeställningar 25 kr per overall men minst 49 kr).** Fraktpriserna står på två ställen som måste ändras tillsammans: `SHIPPING_FEE_SEK` i `src/shared/delivery.ts` och `create_order` i `supabase/schema.sql` (det riktiga priset).
-
-Kunden fyller i sin adress i kassan. Produkterna köps in från olika leverantörer, så ni samlar ihop varorna och packar och skickar varje order själva. Använd CSV-exporten i adminpanelen som packlista. Sätt ordern till **Skickad** i admin när paketet lämnats in, så får kunden mejlet "På väg".
+Kunden fyller i sin adress i kassan. Använd CSV-exporten i adminpanelen som packlista. Skriv in PostNords kollinummer på ordern och sätt den till **Skickad** när paketet lämnats in, så får kunden mejlet "På väg" med en spårningslänk.
 
 ## 14. Adminpanelen
 
@@ -422,11 +407,11 @@ Gå till `https://tryve.se/admin/`. Sidan länkas inte från sajten och indexera
 - **Användarnamn `admin`** + ert lösenord: riktiga ordrar.
 - **Användarnamn `demo`** + demolösenordet: **bara påhittad data** (skapas i `netlify/lib/demoData.ts`). Inga riktiga kunduppgifter kan visas, och ändringar sparas inte. Använd det på UF-mässor.
 
-**Ordrar:** varje order visar alla sina varor i kolumnen **Varor**, t.ex. "1 × Studentoverall, **M**" och "2 × Sprayfärg, **Gul**". Sök på namn, e-post, ordernummer, adress eller produkt. Filtrera på status, klass, vara (produkt + storlek/färg) och källa. Klicka på en kolumnrubrik för att sortera. Ändra status direkt i rullistan. Om en order avbryts läggs alla dess varor tillbaka i lager.
+**Ordrar:** varje order visar alla sina varor i kolumnen **Varor**, t.ex. "1 × Produkt 1, **M**". Sök på namn, e-post, ordernummer, adress eller produkt. Filtrera på status, vara (produkt + storlek) och källa. Klicka på en kolumnrubrik för att sortera. Ändra status direkt i rullistan. Om en order avbryts läggs alla dess varor tillbaka i lager.
 
 **Exportera CSV (Excel):** exporterar ordrarna som visas just nu, med de filter du valt. Filen har **en rad per vara**, med orderns uppgifter på varje rad, vilket gör den bra som packlista. Kolumnen *Ordertotal* finns med för bokföringen. Filen öppnas direkt i Excel med svenska tecken.
 
-**Sammanställning:** betald försäljning, obetalt belopp, antal sålda per produkt, per storlek/färg, per klass, per produkt+storlek/färg (bra för inköp) och per kanal/källa.
+**Sammanställning:** betald försäljning, obetalt belopp, antal sålda per produkt, per storlek, per produkt+storlek (bra för inköp) och per kanal/källa.
 
 Inloggningen gäller i 8 timmar. Efter 10 felaktiga försök från samma IP-adress spärras inloggningen i 15 minuter.
 

@@ -1,21 +1,10 @@
 /**
- * Validering av beställningsformulären. Samma kod körs i webbläsaren (för snabba
- * felmeddelanden) och i Netlify-funktionen (som är den som faktiskt bestämmer –
- * webbläsarens kontroller går alltid att kringgå).
- *
- * Det finns två sorters beställningar:
- *  - "privat": vanlig varukorg, högst 10 st av samma vara.
- *  - "klass":  klassbeställning från klassrepresentanten (/klassbestallning/),
- *              upp till 500 st av samma vara, skola och mobilnummer krävs.
+ * Validering av beställningsformuläret i kassan. Samma kod körs i webbläsaren
+ * (för snabba felmeddelanden) och i Netlify-funktionen (som är den som faktiskt
+ * bestämmer – webbläsarens kontroller går alltid att kringgå).
  */
 import * as v from 'valibot';
 
-import {
-  DeliverySchema,
-  isKungsbackaPostalCode,
-  KUNGSBACKA_SCHOOLS,
-  PICKUP_SCHOOL,
-} from './delivery.ts';
 import { normalizeSource } from './source.ts';
 
 /** Tar bort osynliga styrtecken och onödiga mellanslag. */
@@ -56,29 +45,25 @@ function requiredText(
   );
 }
 
-/** Högst så här många av samma vara per rad (privat/klass), och så här många olika rader. */
+/** Högst så här många av samma vara per rad, och så här många olika rader. */
 export const MAX_QUANTITY = 10;
-export const MAX_CLASS_QUANTITY = 500;
 export const MAX_LINES = 20;
 
-/**
- * En rad: vilken produkt, vilken storlek/färg och hur många. Högsta antalet
- * per rad kontrolleras separat för privat- och klassbeställningar nedan.
- */
+/** En rad: vilken produkt, vilken storlek och hur många. */
 export const CartLineSchema = v.object({
   productId: requiredText('Okänd produkt.', 60, 'Okänd produkt.'),
-  size: requiredText('Välj storlek eller färg.', 20, 'Okänd storlek eller färg.'),
+  size: requiredText('Välj storlek.', 20, 'Okänd storlek.'),
   quantity: v.pipe(
     v.union([v.number(), v.string()], 'Ogiltigt antal.'),
     v.transform(Number),
     v.integer('Antal måste vara ett heltal.'),
     v.minValue(1, 'Minst 1 st.'),
-    v.maxValue(MAX_CLASS_QUANTITY, `Högst ${String(MAX_CLASS_QUANTITY)} st av samma vara.`),
+    v.maxValue(MAX_QUANTITY, `Högst ${String(MAX_QUANTITY)} st av samma vara.`),
   ),
 });
 export type CartLine = v.InferOutput<typeof CartLineSchema>;
 
-/** Slår ihop rader med samma produkt och storlek/färg (t.ex. om kunden lagt till två gånger). */
+/** Slår ihop rader med samma produkt och storlek (t.ex. om kunden lagt till två gånger). */
 export function mergeLines(lines: readonly CartLine[], max = MAX_QUANTITY): CartLine[] {
   const merged = new Map<string, CartLine>();
   for (const line of lines) {
@@ -92,42 +77,14 @@ export function mergeLines(lines: readonly CartLine[], max = MAX_QUANTITY): Cart
   return [...merged.values()];
 }
 
-const privateItems = v.pipe(
-  v.array(CartLineSchema, 'Varukorgen är tom.'),
-  v.minLength(1, 'Varukorgen är tom. Lägg till minst en produkt.'),
-  v.check(
-    (lines) => lines.every((line) => line.quantity <= MAX_QUANTITY),
-    `Högst ${String(MAX_QUANTITY)} st av samma vara. Gör en klassbeställning för större antal.`,
+/** Beställningen från varukorgen. */
+export const OrderInputSchema = v.object({
+  items: v.pipe(
+    v.array(CartLineSchema, 'Varukorgen är tom.'),
+    v.minLength(1, 'Varukorgen är tom. Lägg till minst en produkt.'),
+    v.transform((lines: CartLine[]) => mergeLines(lines)),
+    v.maxLength(MAX_LINES, `Högst ${String(MAX_LINES)} olika varor per beställning.`),
   ),
-  v.transform((lines: CartLine[]) => mergeLines(lines, MAX_QUANTITY)),
-  v.maxLength(MAX_LINES, `Högst ${String(MAX_LINES)} olika varor per beställning.`),
-);
-
-const classItems = v.pipe(
-  v.array(CartLineSchema, 'Fyll i antal för minst en vara.'),
-  v.minLength(1, 'Fyll i antal för minst en vara.'),
-  v.transform((lines: CartLine[]) => mergeLines(lines, MAX_CLASS_QUANTITY)),
-  v.maxLength(MAX_LINES, `Högst ${String(MAX_LINES)} olika varor per beställning.`),
-);
-
-const optionalPhone = v.pipe(
-  v.optional(v.string(), ''),
-  v.transform(normalizePhone),
-  v.check(
-    (s) => s === '' || /^07\d{8}$/u.test(s),
-    'Ange ett svenskt mobilnummer, t.ex. 070-123 45 67, eller lämna fältet tomt.',
-  ),
-);
-
-const requiredPhone = v.pipe(
-  v.optional(v.string(), ''),
-  v.transform(normalizePhone),
-  v.check((s) => s !== '', 'Fyll i ditt mobilnummer, så att vi kan nå dig om beställningen.'),
-  v.check((s) => /^07\d{8}$/u.test(s), 'Ange ett svenskt mobilnummer, t.ex. 070-123 45 67.'),
-);
-
-/** Fält som är lika för båda sorternas beställningar. */
-const commonFields = {
   name: v.pipe(
     requiredText('Fyll i ditt namn.', 100, 'Namnet får vara högst 100 tecken.'),
     v.check((s) => s.includes(' '), 'Skriv både för- och efternamn.'),
@@ -139,14 +96,12 @@ const commonFields = {
     v.maxLength(254, 'E-postadressen är för lång.'),
     v.email('E-postadressen ser inte rätt ut. Kontrollera att den har formen namn@exempel.se.'),
   ),
-  schoolClass: v.pipe(
-    v.string('Fyll i klass, t.ex. TE3A.'),
-    v.transform((s) => cleanLine(s).toUpperCase()),
-    v.minLength(1, 'Fyll i klass, t.ex. TE3A.'),
-    v.maxLength(20, 'Klassen får vara högst 20 tecken.'),
-    v.regex(
-      /^[\p{L}\p{N} .-]+$/u,
-      'Klassen får bara innehålla bokstäver, siffror, mellanslag, punkt och bindestreck.',
+  phone: v.pipe(
+    v.optional(v.string(), ''),
+    v.transform(normalizePhone),
+    v.check(
+      (s) => s === '' || /^07\d{8}$/u.test(s),
+      'Ange ett svenskt mobilnummer, t.ex. 070-123 45 67, eller lämna fältet tomt.',
     ),
   ),
   street: v.pipe(
@@ -176,62 +131,9 @@ const commonFields = {
   // Honeypot: ett dolt fält som människor inte ser. Robotar fyller i allt,
   // så om det här fältet har ett värde avvisar servern beställningen.
   website: v.optional(v.string(), ''),
-};
+});
 
-/** Vanlig beställning från varukorgen. */
-export const OrderInputSchema = v.pipe(
-  v.object({
-    kind: v.optional(v.literal('privat'), 'privat'),
-    items: privateItems,
-    phone: optionalPhone,
-    /**
-     * "hem" skickas med PostNord (49 kr). "skola" = eleven går på Elof och
-     * hämtar gratis i skolcaféet.
-     */
-    delivery: v.optional(DeliverySchema, 'hem'),
-    ...commonFields,
-  }),
-  // Skolhämtning sker alltid på Elof, oavsett vad klienten skickar.
-  v.transform((input) => ({
-    ...input,
-    school: input.delivery === 'skola' ? PICKUP_SCHOOL : '',
-  })),
-);
-
-/** Klassbeställning från klassrepresentanten. */
-export const ClassOrderInputSchema = v.pipe(
-  v.object({
-    kind: v.literal('klass'),
-    items: classItems,
-    school: requiredText('Fyll i skolans namn.', 100, 'Skolans namn får vara högst 100 tecken.'),
-    phone: requiredPhone,
-    delivery: DeliverySchema,
-    ...commonFields,
-  }),
-  // Hämtning på skola: kräver postnummer i Kungsbacka och en skola från listan.
-  v.forward(
-    v.partialCheck(
-      [['delivery'], ['postalCode']],
-      (input) => input.delivery !== 'skola' || isKungsbackaPostalCode(input.postalCode),
-      'Hämtning på skola gäller bara adresser i Kungsbacka. Välj hemleverans i stället.',
-    ),
-    ['delivery'],
-  ),
-  v.forward(
-    v.partialCheck(
-      [['delivery'], ['school']],
-      (input) =>
-        input.delivery !== 'skola' ||
-        (KUNGSBACKA_SCHOOLS as readonly string[]).includes(input.school),
-      'Välj vilken skola du vill hämta paketet på.',
-    ),
-    ['school'],
-  ),
-);
-
-export type PrivateOrderInput = v.InferOutput<typeof OrderInputSchema>;
-export type ClassOrderInput = v.InferOutput<typeof ClassOrderInputSchema>;
-export type OrderInput = PrivateOrderInput | ClassOrderInput;
+export type OrderInput = v.InferOutput<typeof OrderInputSchema>;
 
 export type ValidationResult =
   | { ok: true; data: OrderInput }
@@ -242,25 +144,15 @@ const EMPTY_FORM = {
   items: [],
   name: '',
   email: '',
-  schoolClass: '',
   street: '',
   postalCode: '',
   city: '',
   acceptTerms: false,
 };
 
-function isClassOrder(input: object): boolean {
-  return 'kind' in input && input.kind === 'klass';
-}
-
 export function validateOrderInput(input: unknown): ValidationResult {
   const base = typeof input === 'object' && input !== null ? input : {};
-  const withDefaults = isClassOrder(base)
-    ? { ...EMPTY_FORM, school: '', delivery: '', ...base }
-    : { ...EMPTY_FORM, ...base };
-  const result = isClassOrder(base)
-    ? v.safeParse(ClassOrderInputSchema, withDefaults)
-    : v.safeParse(OrderInputSchema, withDefaults);
+  const result = v.safeParse(OrderInputSchema, { ...EMPTY_FORM, ...base });
   if (result.success) return { ok: true, data: result.output };
 
   const errors: Partial<Record<string, string>> = {};

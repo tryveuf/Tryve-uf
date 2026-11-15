@@ -1,6 +1,6 @@
-# Tryve UF — webbshop
+# Tryve — webbshop
 
-Webbshop för Tryve UF (UF-företag, studentkläder/-accessoarer). Hostas på Netlify,
+Webbshop för Tryve (UF-företag). Hostas på Netlify,
 domänen ligger hos Loopia. Backend är Netlify Functions, och alla hemligheter ligger i Netlifys miljövariabler.
 Kod och kommentarer skrivs på svenska. Användaren är student, så förklara steg pedagogiskt.
 
@@ -34,9 +34,12 @@ Anpassning till detta projekt:
   Tokens ligger i `src/styles/main.css` `:root`. Radie 0, inga skuggor, Sand bara som yta, T-snitt (clip-path) på
   primärknappar och etiketter. Typsnitt: Inter och Michroma, självhostade via @fontsource (CSP tillåter bara 'self').
 - Logotyp: Tryves T-märke i `public/logo/` (`tryve-t.png`, `tryve-stor.png`, `tryve-mejl.png`, ikoner).
-  Namnet Tryve UF skrivs som text bredvid logotypen. Domänen är tryve.se och GitHub-repot är tryveuf/Tryve-uf.
-- Produkter: studentoverall (storlek), sprayfärg och spritpenna (färg). Kolumnen `variant_label` styr etiketten.
-  Overallens bilder (fram/bak/sidor) ligger i `public/bilder/overall/` och visas via kolumnen `gallery`.
+  Namnet visas som "Tryve"/"TRYVE" (utan UF), centrerat i sidhuvudet. "Tryve UF" används bara som juridiskt
+  företagsnamn i köpvillkor och integritetspolicy. Domänen är tryve.se och GitHub-repot är tryveuf/Tryve-uf.
+- Produkter: en produkt, `produkt-1` ("Produkt 1", 450 kr, storlek XS–XL) i `supabase/seed.sql`. Inga paket,
+  klassbeställningar, kampanjer eller skolhämtning. Alla ordrar skickas hem med PostNord (49 kr).
+- Bli ambassadör: `/bli-ambassador/` sparar ansökningar i `ambassador_applications` via `/api/ambassador`.
+  Inget ambassadörskonto eller lösenord finns ännu.
 - Varukorg: flera varor per order (`order_items`) och en Swish-betalning per order. Varukorgen sparas i localStorage.
 - Swish läge A: "Betala med Swish" ska vara en riktig `swish://`-länk som är färdig när sidan laddats, så att den
   öppnar appen på första trycket. Använd aldrig navigering efter ett await, eftersom iOS Safari blockerar den.

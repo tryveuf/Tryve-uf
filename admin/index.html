@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Admin – Tryve UF</title>
+    <title>Admin – Tryve</title>
     <meta name="robots" content="noindex, nofollow" />
     <meta name="theme-color" content="#ffffff" />
     <link rel="icon" href="/logo/favicon.png" type="image/png" />
@@ -16,7 +16,6 @@
       <!-- Inloggning -->
       <section id="login-view" class="container login" hidden>
         <img class="login-mark" src="/logo/tryve-stor.png" alt="" width="478" height="312" />
-        <p class="logo">Tryve UF</p>
         <h1>Logga in</h1>
         <form id="login-form" class="form" novalidate>
           <div class="field">
@@ -37,7 +36,7 @@
       <section id="app-view" hidden>
         <header class="admin-header">
           <div class="container admin-header-inner">
-            <p class="logo"><img class="logo-mark" src="/logo/tryve-t.png" alt="" width="266" height="220" /><span>Tryve UF</span> <span id="role-badge" class="role-badge"></span></p>
+            <p class="logo"><img class="logo-mark" src="/logo/tryve-t.png" alt="" width="266" height="220" /><span>TRYVE</span> <span id="role-badge" class="role-badge"></span></p>
             <div class="admin-actions">
               <a class="button button-small button-secondary" href="/">Till butiken</a>
               <button id="refresh" class="button button-small button-secondary" type="button">Uppdatera</button>
@@ -65,7 +64,6 @@
                 <input id="filter-search" type="search" placeholder="Namn, e-post, ordernummer, adress …" />
               </div>
               <div class="field"><label for="filter-status">Status</label><select id="filter-status"></select></div>
-              <div class="field"><label for="filter-class">Klass</label><select id="filter-class"></select></div>
               <div class="field"><label for="filter-size">Vara</label><select id="filter-size"></select></div>
               <div class="field"><label for="filter-source">Typ / källa</label><select id="filter-source"></select></div>
             </div>
@@ -83,8 +81,7 @@
                     <th scope="col"><button type="button" data-sort="orderNumber">Ordernr</button></th>
                     <th scope="col"><button type="button" data-sort="createdAt">Datum</button></th>
                     <th scope="col"><button type="button" data-sort="name">Namn</button></th>
-                    <th scope="col"><button type="button" data-sort="schoolClass">Klass</button></th>
-                    <th scope="col">Varor (produkt, storlek/färg)</th>
+                    <th scope="col">Varor (produkt, storlek)</th>
                     <th scope="col">Adress</th>
                     <th scope="col">E-post</th>
                     <th scope="col" class="number"><button type="button" data-sort="totalSek">Belopp</button></th>
@@ -109,16 +106,16 @@
               <form id="poster-form" class="form">
                 <div class="field">
                   <label for="poster-place">Plats eller event</label>
-                  <input id="poster-place" type="text" placeholder="t.ex. skolan, mässa, cafeterian" aria-describedby="poster-place-hint" />
+                  <input id="poster-place" type="text" placeholder="t.ex. butik, mässa, event" aria-describedby="poster-place-hint" />
                   <p id="poster-place-hint" class="hint">Lämna tomt för en allmän QR-kod (källa ”qr”). Ordrar som kommer via koden märks med källan nedan.</p>
                 </div>
                 <div class="field">
                   <label for="poster-title">Rubrik</label>
-                  <input id="poster-title" type="text" value="Beställ din studentoverall här" />
+                  <input id="poster-title" type="text" value="Handla Tryve här" />
                 </div>
                 <div class="field">
                   <label for="poster-subtitle">Underrubrik</label>
-                  <input id="poster-subtitle" type="text" value="Overall, sprayfärg och spritpennor – klart på en minut." />
+                  <input id="poster-subtitle" type="text" value="Beställ på mobilen och betala med Swish." />
                 </div>
                 <div class="field">
                   <label for="poster-format">Format</label>

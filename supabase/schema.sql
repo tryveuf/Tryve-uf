@@ -33,7 +33,7 @@ end $$;
 
 -- Produkter. Ändra namn, pris och beskrivning direkt i Supabase Table Editor.
 create table if not exists products (
-  id          text primary key check (id ~ '^[a-z0-9-]{1,60}$'), -- t.ex. 'studentoverall'
+  id          text primary key check (id ~ '^[a-z0-9-]{1,60}$'), -- t.ex. 'produkt-1'
   name        text not null,
   description text not null default '',
   price_sek   integer not null check (price_sek > 0),            -- pris inkl. moms, hela kronor
@@ -43,18 +43,14 @@ create table if not exists products (
   sort_order  integer not null default 0
 );
 
--- Vad varianterna kallas i butiken: 'Storlek' för kläder, 'Färg' för sprayfärg och pennor.
+-- Vad varianterna kallas i butiken, t.ex. 'Storlek'.
 -- (Läggs till så här så att filen går att köra igen på en befintlig databas.)
 alter table products add column if not exists variant_label text not null default 'Storlek';
 
--- Fler bilder (t.ex. baksida och sidor) som visas efter huvudbilden i "image".
+-- Fler bilder som visas efter huvudbilden i "image".
 alter table products add column if not exists gallery text[] not null default '{}';
 
--- Klasspris: gäller i klassbeställningar med minst 25 overaller (se create_order).
--- Tomt (null) = ingen rabatt på produkten.
-alter table products add column if not exists bulk_price_sek integer check (bulk_price_sek > 0);
-
--- Varianter (storlekar eller färger) och lagersaldo per produkt.
+-- Varianter (storlekar) och lagersaldo per produkt.
 create table if not exists product_sizes (
   product_id text not null references products (id) on delete cascade,
   size       text not null,
@@ -80,7 +76,6 @@ create table if not exists orders (
   -- Kunduppgifter (raderas/anonymiseras enligt integritetspolicyn)
   name             text not null,
   email            text not null,
-  school_class     text not null,
   street           text not null,
   postal_code      text not null,
   city             text not null,
@@ -89,8 +84,11 @@ create table if not exists orders (
 
   -- Ordertotal i hela kronor. Vad som köptes ligger i tabellen order_items.
   total_sek        integer not null,
+  shipping_sek     integer not null default 0 check (shipping_sek >= 0),
+  -- PostNords kollinummer, så att kunden kan spåra paketet.
+  tracking_number  text check (tracking_number ~ '^[A-Za-z0-9]{6,40}$'),
 
-  source           text not null default 'webb', -- 'webb', 'qr', 'qr-skolan' …
+  source           text not null default 'webb', -- 'webb', 'qr', 'qr-massa' …
   swish_payment_id text unique,                  -- används bara i läge B (Swish Handel)
   paid_at          timestamptz,
   shipped_at       timestamptz,
@@ -105,67 +103,15 @@ create table if not exists order_items (
   order_id       uuid not null references orders (id) on delete cascade,
   product_id     text not null references products (id),
   product_name   text not null,
-  size           text not null,      -- storlek eller färg
-  quantity       integer not null check (quantity between 1 and 500),
+  size           text not null,      -- storlek
+  quantity       integer not null check (quantity between 1 and 10),
   unit_price_sek integer not null,
   line_total_sek integer not null
 );
 create index if not exists order_items_order_idx on order_items (order_id);
 
--- Uppgradering från första versionen (en produkt per order, kolumnerna låg i orders).
--- Görs bara om det inte finns några ordrar än, så att ingen data försvinner.
-do $$
-begin
-  if exists (select 1 from information_schema.columns
-             where table_schema = 'public' and table_name = 'orders' and column_name = 'product_id') then
-    if exists (select 1 from orders) then
-      raise exception 'Tabellen orders har redan ordrar i det gamla formatet. Be om hjälp innan du uppgraderar.';
-    end if;
-    alter table orders
-      drop column product_id, drop column product_name, drop column size,
-      drop column quantity, drop column unit_price_sek;
-  end if;
-end $$;
-
--- Obegränsat lager (t.ex. overallen): lagret kontrolleras inte och varan är alltid
--- köpbar. Kan köras på en befintlig databas.
+-- Obegränsat lager: lagret kontrolleras inte och varan är alltid köpbar.
 alter table products add column if not exists unlimited_stock boolean not null default false;
-
--- Klassbeställningar: ordertyp och skola. Kan köras på en befintlig databas.
-alter table orders add column if not exists kind text not null default 'privat'
-  check (kind in ('privat', 'klass'));
-alter table orders add column if not exists school text;
-
--- Leverans: 'skola' = hämtas på en gymnasieskola i Kungsbacka (gratis, skolan står i
--- kolumnen school), 'hem' = skickas till kundens adress (frakt i shipping_sek).
-alter table orders add column if not exists delivery text not null default 'hem'
-  check (delivery in ('skola', 'hem'));
-alter table orders add column if not exists shipping_sek integer not null default 0
-  check (shipping_sek >= 0);
-
--- Kampanj: de 5 första vanliga beställningarna får en overall gratis
--- ('gratis-overall': alla betalar fullt pris, och discount_sek är beloppet
--- som ni swishar tillbaka i efterhand) och de 5 första
--- klassbeställningarna får ett flak Celsius ('flak-celsius'). Se create_order.
-alter table orders add column if not exists discount_sek integer not null default 0
-  check (discount_sek >= 0);
--- PostNords kollinummer för hemleveranser, så att kunden kan spåra paketet.
-alter table orders add column if not exists tracking_number text
-  check (tracking_number ~ '^[A-Za-z0-9]{6,40}$');
--- Studentpaketet: 10 % rabatt per komplett paket (1 overall + 2 sprayfärger +
--- 1 spritpennor) i vanliga beställningar. Dras av från totalen.
-alter table orders add column if not exists bundle_discount_sek integer not null default 0
-  check (bundle_discount_sek >= 0);
-alter table orders add column if not exists campaign text
-  check (campaign in ('gratis-overall', 'flak-celsius'));
-
--- Kunden väljer inte postombud längre. Ta bort den gamla kolumnen om den finns.
-alter table orders drop column if exists pickup_point;
-
--- Klassbeställningar kan ha många av samma vara (t.ex. 30 overaller i M).
--- Privata beställningar begränsas till 10 st per rad i create_order.
-alter table order_items drop constraint if exists order_items_quantity_check;
-alter table order_items add constraint order_items_quantity_check check (quantity between 1 and 500);
 
 -- Logg över alla statusändringar (bra för felsökning: vem ändrade vad och när).
 create table if not exists order_events (
@@ -186,6 +132,21 @@ create table if not exists rate_limits (
   primary key (key, window_start)
 );
 
+-- Ansökningar från sidan "Bli ambassadör". Raderas efter DATA_RETENTION_MONTHS
+-- (se anonymize_old_orders).
+create table if not exists ambassador_applications (
+  id          bigint generated always as identity primary key,
+  created_at  timestamptz not null default now(),
+  first_name  text not null,
+  last_name   text not null,
+  email       text not null,
+  city        text not null,
+  instagram   text not null check (instagram ~ '^[a-z0-9._]{1,30}$'),
+  message     text
+);
+create index if not exists ambassador_applications_created_idx
+  on ambassador_applications (created_at desc);
+
 alter table products       enable row level security;
 alter table product_sizes  enable row level security;
 alter table order_counters enable row level security;
@@ -193,8 +154,10 @@ alter table orders         enable row level security;
 alter table order_items    enable row level security;
 alter table order_events   enable row level security;
 alter table rate_limits    enable row level security;
+alter table ambassador_applications enable row level security;
 
-revoke all on table products, product_sizes, order_counters, orders, order_items, order_events, rate_limits
+revoke all on table products, product_sizes, order_counters, orders, order_items, order_events, rate_limits,
+  ambassador_applications
   from anon, authenticated;
 
 -- ---------------------------------------------------------------------
@@ -210,19 +173,12 @@ as $$
     'status',       o.status,
     'name',         o.name,
     'email',        o.email,
-    'schoolClass',  o.school_class,
     'street',       o.street,
     'postalCode',   o.postal_code,
     'city',         o.city,
     'phone',        o.phone,
     'comment',      o.comment,
-    'kind',         o.kind,
-    'school',       o.school,
-    'delivery',     o.delivery,
     'shippingSek',  o.shipping_sek,
-    'discountSek',  o.discount_sek,
-    'bundleDiscountSek', o.bundle_discount_sek,
-    'campaign',     o.campaign,
     'trackingNumber', o.tracking_number,
     'items', coalesce((
       select jsonb_agg(jsonb_build_object(
@@ -255,7 +211,6 @@ as $$
     'name',        p.name,
     'description', p.description,
     'priceSek',    p.price_sek,
-    'bulkPriceSek', p.bulk_price_sek,
     'image',       p.image,
     'images',      to_jsonb(array[p.image] || p.gallery),
     'featured',    p.featured,
@@ -281,15 +236,8 @@ $$;
 -- lager blir det ingen order alls.
 --
 -- p.items = [{ "productId": "...", "size": "...", "quantity": 1 }, ...]
--- p.kind  = 'privat' (vanlig varukorg) eller 'klass' (klassbeställning)
 --
--- KLASSPRIS: en klassbeställning med minst 25 studentoveraller får
--- klasspris (products.bulk_price_sek) på alla varor som har ett sådant.
--- Gränsen 25 finns även i src/shared/classOrder.ts – ändra på båda ställena.
---
--- FRAKT: p.delivery = 'skola' (bara klassbeställningar: gratis, levereras till skolan
--- i p.school) eller 'hem'
--- (49 kr, klassbeställningar 25 kr per overall men minst 49 kr).
+-- FRAKT: alla ordrar skickas hem med PostNord för 49 kr.
 -- Fraktpriset finns även i src/shared/delivery.ts – ändra på båda ställena.
 -- ---------------------------------------------------------------------
 create or replace function create_order(p jsonb) returns jsonb
@@ -303,73 +251,39 @@ declare
   v_item     jsonb;
   v_product  products%rowtype;
   v_qty      integer;
-  v_price    integer;
   v_total    integer := 0;
-  v_kind     text := coalesce(nullif(p ->> 'kind', ''), 'privat');
-  v_overalls integer;
-  v_bulk     boolean;
-  v_delivery text := coalesce(nullif(p ->> 'delivery', ''), 'hem');
-  v_shipping integer;
-  v_campaign_used integer;
-  v_discount integer := 0;
-  v_campaign text;
-  v_bundles  integer := 0;
-  v_bundle_discount integer := 0;
+  v_shipping integer := 49;
 begin
-  -- Vanliga beställningar kan bara hämtas i skolcaféet på Elof (samma namn som
-  -- PICKUP_SCHOOL i src/shared/delivery.ts). Klassbeställningar valfri skola.
-  if v_delivery not in ('skola', 'hem')
-     or (v_delivery = 'skola' and v_kind <> 'klass'
-         and coalesce(p ->> 'school', '') <> 'Elof Lindälvs gymnasium') then
-    raise exception 'INVALID_DELIVERY';
-  end if;
-
   if jsonb_array_length(coalesce(p -> 'items', '[]'::jsonb)) = 0 then
     raise exception 'EMPTY_CART';
   end if;
-
-  select coalesce(sum((e ->> 'quantity')::integer), 0) into v_overalls
-    from jsonb_array_elements(p -> 'items') e
-   where e ->> 'productId' = 'studentoverall';
-  v_bulk := v_kind = 'klass' and v_overalls >= 25;
-  -- Frakt: skolhämtning gratis. Hemleverans 49 kr, för klassbeställningar
-  -- 25 kr per overall (minst 49 kr).
-  v_shipping := case
-    when v_delivery = 'skola' then 0
-    when v_kind = 'klass' then greatest(49, 25 * v_overalls)
-    else 49
-  end;
 
   insert into order_counters as c (year, last_number) values (v_year, 1)
   on conflict (year) do update set last_number = c.last_number + 1
   returning last_number into v_seq;
 
   insert into orders (
-    order_number, public_token, name, email, school_class, street, postal_code, city,
-    phone, comment, total_sek, source, kind, school, delivery, shipping_sek
+    order_number, public_token, name, email, street, postal_code, city,
+    phone, comment, total_sek, shipping_sek, source
   ) values (
     format('TU-%s-%s', v_year, lpad(v_seq::text, greatest(4, length(v_seq::text)), '0')),
     p ->> 'publicToken',
     p ->> 'name',
     p ->> 'email',
-    p ->> 'schoolClass',
     p ->> 'street',
     p ->> 'postalCode',
     p ->> 'city',
     nullif(p ->> 'phone', ''),
     nullif(p ->> 'comment', ''),
     0,
-    coalesce(nullif(p ->> 'source', ''), 'webb'),
-    v_kind,
-    nullif(p ->> 'school', ''),
-    v_delivery,
-    v_shipping
+    v_shipping,
+    coalesce(nullif(p ->> 'source', ''), 'webb')
   )
   returning * into v_order;
 
   for v_item in select * from jsonb_array_elements(p -> 'items') loop
     v_qty := (v_item ->> 'quantity')::integer;
-    if v_kind <> 'klass' and v_qty > 10 then
+    if v_qty > 10 then
       raise exception 'TOO_MANY';
     end if;
 
@@ -387,60 +301,13 @@ begin
       raise exception 'OUT_OF_STOCK' using detail = format('%s (%s)', v_product.name, v_item ->> 'size');
     end if;
 
-    v_price := case when v_bulk then coalesce(v_product.bulk_price_sek, v_product.price_sek)
-                    else v_product.price_sek end;
-
     insert into order_items (order_id, product_id, product_name, size, quantity, unit_price_sek, line_total_sek)
     values (v_order.id, v_product.id, v_product.name, v_item ->> 'size', v_qty,
-            v_price, v_price * v_qty);
-    v_total := v_total + v_price * v_qty;
+            v_product.price_sek, v_product.price_sek * v_qty);
+    v_total := v_total + v_product.price_sek * v_qty;
   end loop;
 
-  -- KAMPANJ: de 5 första beställningarna av varje sort. Avbrutna ordrar
-  -- räknas inte, så platsen går vidare till nästa kund. Låset gör att två
-  -- samtidiga beställningar inte kan ta samma plats.
-  perform pg_advisory_xact_lock(hashtext('tryveuf-kampanj'));
-  select count(*) into v_campaign_used
-    from orders
-   where kind = v_kind and campaign is not null and status <> 'avbruten';
-  -- Samma e-postadress kan bara få kampanjen en gång.
-  if v_campaign_used < 5 and not exists (
-    select 1 from orders
-     where lower(email) = lower(p ->> 'email') and campaign is not null and status <> 'avbruten'
-  ) then
-    if v_kind = 'klass' then
-      v_campaign := 'flak-celsius';
-    elsif v_overalls > 0 then
-      -- En overall gratis (bara en, även om ordern har flera).
-      v_campaign := 'gratis-overall';
-      select min(unit_price_sek) into v_discount
-        from order_items
-       where order_id = v_order.id and product_id = 'studentoverall';
-    end if;
-  end if;
-
-  -- Kunden betalar fullt pris. discount_sek = det ni swishar tillbaka efteråt.
-  -- STUDENTPAKETET: 10 % på varje komplett paket (1 overall + 2 sprayfärger +
-  -- 1 spritpennor). Bara vanliga beställningar – klasser har klasspris.
-  -- Samma regel finns i src/shared/bundle.ts.
-  if v_kind = 'privat' then
-    select least(
-             coalesce(sum(quantity) filter (where product_id = 'studentoverall'), 0),
-             coalesce(sum(quantity) filter (where product_id = 'sprayfarg'), 0) / 2,
-             coalesce(sum(quantity) filter (where product_id = 'spritpenna'), 0))
-      into v_bundles
-      from order_items where order_id = v_order.id;
-    if v_bundles > 0 then
-      select round(v_bundles * sum(case id when 'sprayfarg' then 2 else 1 end * price_sek) * 10 / 100.0)::integer
-        into v_bundle_discount
-        from products where id in ('studentoverall', 'sprayfarg', 'spritpenna');
-    end if;
-  end if;
-
-  v_total := v_total - v_bundle_discount + v_shipping;
-  update orders set total_sek = v_total, shipping_sek = v_shipping,
-                    discount_sek = v_discount, campaign = v_campaign,
-                    bundle_discount_sek = v_bundle_discount
+  update orders set total_sek = v_total + v_shipping
    where id = v_order.id returning * into v_order;
 
   insert into order_events (order_id, from_status, to_status, actor)
@@ -594,7 +461,7 @@ $$;
 
 -- ---------------------------------------------------------------------
 -- GDPR: anonymisera kunduppgifter på ordrar som levererats/avbrutits för
--- mer än p_months månader sedan. Ordernummer, datum, produkt och belopp
+-- mer än p_months månader sedan, och radera lika gamla ambassadörsansökningar. Ordernummer, datum, produkt och belopp
 -- sparas (behövs för bokföringen i 7 år). Körs varje natt av
 -- Netlify-funktionen dailyMaintenance.
 -- ---------------------------------------------------------------------
@@ -606,7 +473,7 @@ declare
   v_count integer;
 begin
   update orders set
-    name = 'Raderad kund', email = '', school_class = '', street = '', postal_code = '',
+    name = 'Raderad kund', email = '', street = '', postal_code = '',
     city = '', phone = null, comment = null,
     anonymized_at = now(), updated_at = now()
   where anonymized_at is null
@@ -615,6 +482,8 @@ begin
   get diagnostics v_count = row_count;
 
   delete from rate_limits where window_start < now() - interval '1 day';
+  delete from ambassador_applications
+   where created_at < now() - make_interval(months => p_months);
   return v_count;
 end;
 $$;
@@ -642,7 +511,7 @@ $$;
 
 -- ---------------------------------------------------------------------
 -- Avbryter obetalda ordrar som är äldre än p_days dagar (köpvillkoren: 7 dagar).
--- Varorna läggs tillbaka i lager och en eventuell kampanjplats blir ledig.
+-- Varorna läggs tillbaka i lager.
 -- Körs varje natt av dailyMaintenance.
 -- ---------------------------------------------------------------------
 create or replace function cancel_unpaid_orders(p_days integer) returns integer
@@ -729,6 +598,26 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------
+-- Spara en ambassadörsansökan. Samma e-post kan bara söka en gång per dygn.
+-- ---------------------------------------------------------------------
+create or replace function create_ambassador_application(p jsonb) returns void
+language plpgsql
+set search_path = public
+as $$
+begin
+  if exists (
+    select 1 from ambassador_applications
+     where email = p ->> 'email' and created_at > now() - interval '1 day'
+  ) then
+    raise exception 'ALREADY_APPLIED';
+  end if;
+  insert into ambassador_applications (first_name, last_name, email, city, instagram, message)
+  values (p ->> 'firstName', p ->> 'lastName', p ->> 'email', p ->> 'city', p ->> 'instagram',
+          nullif(p ->> 'message', ''));
+end;
+$$;
+
+-- ---------------------------------------------------------------------
 -- Behörigheter: bara service role (våra Netlify Functions) får anropa funktionerna.
 -- ---------------------------------------------------------------------
 revoke execute on function
@@ -744,7 +633,8 @@ revoke execute on function
   anonymize_old_orders(integer),
   cancel_unpaid_orders(integer),
   set_tracking_number(text, text),
-  delete_order(text)
+  delete_order(text),
+  create_ambassador_application(jsonb)
 from public, anon, authenticated;
 
 grant execute on function
@@ -760,5 +650,6 @@ grant execute on function
   anonymize_old_orders(integer),
   cancel_unpaid_orders(integer),
   set_tracking_number(text, text),
-  delete_order(text)
+  delete_order(text),
+  create_ambassador_application(jsonb)
 to service_role;

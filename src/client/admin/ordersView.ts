@@ -1,8 +1,7 @@
 import type { Order, OrderItem } from '../../shared/apiTypes.ts';
 /** Orderlistan i adminpanelen: sök, filter, sortering, statusändring och CSV-export. */
-import { campaignShortLabel } from '../../shared/campaign.ts';
 import { toCsv } from '../../shared/csv.ts';
-import { deliveryLabel, statusLabel, trackingUrl } from '../../shared/delivery.ts';
+import { statusLabel, trackingUrl } from '../../shared/delivery.ts';
 import { formatDateTime, formatPostalCode, formatSek } from '../../shared/format.ts';
 import {
   ORDER_STATUSES,
@@ -14,26 +13,18 @@ import { sourceChannel } from '../../shared/source.ts';
 import { byId, downloadBlob, h, nodes } from '../dom.ts';
 import { printOrders } from './printOrders.ts';
 
-type SortKey =
-  | 'orderNumber'
-  | 'createdAt'
-  | 'name'
-  | 'schoolClass'
-  | 'totalSek'
-  | 'source'
-  | 'status';
+type SortKey = 'orderNumber' | 'createdAt' | 'name' | 'totalSek' | 'source' | 'status';
 
 const SORT_KEYS: readonly SortKey[] = [
   'orderNumber',
   'createdAt',
   'name',
-  'schoolClass',
   'totalSek',
   'source',
   'status',
 ];
 
-/** Filtervärde för en vara: produkt + storlek/färg. */
+/** Filtervärde för en vara: produkt + storlek. */
 function itemKey(item: OrderItem): string {
   return `${item.productId}|${item.size}`;
 }
@@ -42,7 +33,6 @@ export type StatusChangeHandler = (order: Order, status: OrderStatus) => Promise
 
 const search = byId('filter-search', HTMLInputElement);
 const statusFilter = byId('filter-status', HTMLSelectElement);
-const classFilter = byId('filter-class', HTMLSelectElement);
 const sizeFilter = byId('filter-size', HTMLSelectElement);
 const sourceFilter = byId('filter-source', HTMLSelectElement);
 const body = byId('orders-body', HTMLTableSectionElement);
@@ -105,9 +95,8 @@ function deleteButton(order: Order): HTMLElement {
   return h('div', { class: 'delete-order' }, start, ask, message);
 }
 
-/** Hemleverans: fält för PostNords kollinummer, så att kunden kan spåra paketet. */
-function trackingForm(order: Order): HTMLFormElement | null {
-  if (order.delivery !== 'hem') return null;
+/** Fält för PostNords kollinummer, så att kunden kan spåra paketet. */
+function trackingForm(order: Order): HTMLFormElement {
   const input = h('input', {
     type: 'text',
     value: order.trackingNumber ?? '',
@@ -176,11 +165,6 @@ function fillFilters(): void {
     'Alla statusar',
     SELECTABLE_STATUSES.map((s) => [s, STATUS_LABELS[s]] as const),
   );
-  fillSelect(
-    classFilter,
-    'Alla klasser',
-    uniqueSorted(orders.map((o) => o.schoolClass)).map((c) => [c, c] as const),
-  );
   const itemOptions = new Map<string, string>();
   for (const item of orders.flatMap((o) => o.items)) {
     itemOptions.set(itemKey(item), `${item.productName} – ${item.size}`);
@@ -191,8 +175,6 @@ function fillFilters(): void {
     [...itemOptions.entries()].sort((a, b) => a[1].localeCompare(b[1], 'sv', { numeric: true })),
   );
   fillSelect(sourceFilter, 'Alla källor', [
-    ['typ:klass', 'Klassbeställningar'],
-    ['typ:privat', 'Privata beställningar'],
     ['kanal:Webb', 'Webb (alla)'],
     ['kanal:QR', 'QR (alla)'],
     ...uniqueSorted(orders.map((o) => o.source)).map((s) => [s, sourceLabel(s)] as const),
@@ -201,7 +183,6 @@ function fillFilters(): void {
 
 function matchesSource(order: Order, filter: string): boolean {
   if (filter === '') return true;
-  if (filter.startsWith('typ:')) return order.kind === filter.slice(4);
   if (filter.startsWith('kanal:')) return sourceChannel(order.source) === filter.slice(6);
   return order.source === filter;
 }
@@ -221,7 +202,6 @@ export function visibleOrders(): Order[] {
     .filter(
       (o) =>
         (statusFilter.value === '' || o.status === statusFilter.value) &&
-        (classFilter.value === '' || o.schoolClass === classFilter.value) &&
         (sizeFilter.value === '' || o.items.some((item) => itemKey(item) === sizeFilter.value)) &&
         matchesSource(o, sourceFilter.value) &&
         (query === '' ||
@@ -229,8 +209,6 @@ export function visibleOrders(): Order[] {
             o.orderNumber,
             o.name,
             o.email,
-            o.schoolClass,
-            o.school ?? '',
             o.street,
             o.city,
             o.postalCode,
@@ -256,9 +234,7 @@ function statusSelect(order: Order): HTMLSelectElement {
     // En gammal order kan ha "Packad" eller "Levererad": visa den, men erbjud den inte annars.
     ...ORDER_STATUSES.filter(
       (s) => (SELECTABLE_STATUSES as readonly OrderStatus[]).includes(s) || s === order.status,
-    ).map((s) =>
-      h('option', { value: s, selected: s === order.status }, statusLabel(s, order.delivery)),
-    ),
+    ).map((s) => h('option', { value: s, selected: s === order.status }, statusLabel(s))),
   );
   select.addEventListener('change', () => {
     const next = ORDER_STATUSES.find((s) => s === select.value);
@@ -295,15 +271,8 @@ function row(order: Order): HTMLTableRowElement {
     h(
       'td',
       {},
-      order.kind === 'klass' ? h('span', { class: 'kind-badge' }, 'Klassbeställning') : null,
       order.name,
       order.phone === null ? null : h('div', { class: 'muted small' }, order.phone),
-    ),
-    h(
-      'td',
-      {},
-      order.schoolClass,
-      order.school === null ? null : h('div', { class: 'muted small' }, order.school),
     ),
     h(
       'td',
@@ -324,25 +293,7 @@ function row(order: Order): HTMLTableRowElement {
         ? null
         : h('div', { class: 'muted small comment' }, `”${order.comment}”`),
     ),
-    h(
-      'td',
-      { class: 'address' },
-      address,
-      h(
-        'div',
-        { class: order.delivery === 'skola' ? 'delivery-tag delivery-tag-school' : 'delivery-tag' },
-        deliveryLabel(order),
-      ),
-      order.campaign === null
-        ? null
-        : h(
-            'div',
-            { class: 'campaign-tag' },
-            order.discountSek > 0
-              ? `${campaignShortLabel(order.campaign)}: ${formatSek(order.discountSek)}`
-              : campaignShortLabel(order.campaign),
-          ),
-    ),
+    h('td', { class: 'address' }, address),
     h('td', {}, h('a', { href: `mailto:${order.email}` }, order.email)),
     h('td', { class: 'nowrap number' }, formatSek(order.totalSek)),
     h('td', { class: 'nowrap' }, sourceLabel(order.source)),
@@ -359,7 +310,7 @@ export function renderOrders(): void {
           h(
             'tr',
             {},
-            h('td', { colspan: 10, class: 'muted empty' }, 'Inga ordrar matchar filtren.'),
+            h('td', { colspan: 9, class: 'muted empty' }, 'Inga ordrar matchar filtren.'),
           ),
         ]),
   );
@@ -392,23 +343,16 @@ export function exportCsv(): void {
     'Ordernummer',
     'Datum',
     'Status',
-    'Typ',
     'Namn',
-    'Skola',
-    'Klass',
     'Produkt',
-    'Storlek/färg',
+    'Storlek',
     'Antal',
     'Radbelopp (kr)',
     'Ordertotal (kr)',
     'Gatuadress',
     'Postnummer',
     'Ort',
-    'Leverans',
     'Frakt (kr)',
-    'Paketrabatt (kr)',
-    'Att återbetala (kr)',
-    'Kampanj',
     'Kollinummer',
     'E-post',
     'Mobil',
@@ -422,11 +366,8 @@ export function exportCsv(): void {
     o.items.map((item) => [
       o.orderNumber,
       formatDateTime(o.createdAt),
-      statusLabel(o.status, o.delivery),
-      o.kind === 'klass' ? 'Klassbeställning' : 'Privat',
+      statusLabel(o.status),
       o.name,
-      o.school ?? '',
-      o.schoolClass,
       item.productName,
       item.size,
       item.quantity,
@@ -435,11 +376,7 @@ export function exportCsv(): void {
       o.street,
       formatPostalCode(o.postalCode),
       o.city,
-      deliveryLabel(o),
       o.shippingSek,
-      o.bundleDiscountSek,
-      o.discountSek,
-      o.campaign === null ? '' : campaignShortLabel(o.campaign),
       o.trackingNumber ?? '',
       o.email,
       o.phone ?? '',
@@ -453,7 +390,7 @@ export function exportCsv(): void {
   const date = new Date().toISOString().slice(0, 10);
   downloadBlob(
     new Blob([toCsv([header, ...rows])], { type: 'text/csv;charset=utf-8' }),
-    `tryveuf-ordrar-${date}.csv`,
+    `tryve-ordrar-${date}.csv`,
   );
 }
 
@@ -474,7 +411,7 @@ export function initOrdersView(
   onStatusChange = handler;
   onTrackingChange = tracking;
   onDelete = remove;
-  for (const element of [search, statusFilter, classFilter, sizeFilter, sourceFilter]) {
+  for (const element of [search, statusFilter, sizeFilter, sourceFilter]) {
     element.addEventListener('input', renderOrders);
   }
   for (const button of table.querySelectorAll<HTMLButtonElement>('button[data-sort]')) {

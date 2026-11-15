@@ -10,7 +10,7 @@ import {
 } from './emailTemplates.ts';
 import { paymentMode, swishPayee } from './swish/provider.ts';
 
-/** Ny order: bekräftelse till kunden och notis till Tryve UF. */
+/** Ny order: bekräftelse till kunden och notis till Tryve. */
 export async function notifyOrderCreated(order: Order, orderUrl: string): Promise<void> {
   const manual = paymentMode() === 'manual' ? { payee: swishPayee() } : null;
   const shop = shopEmail();

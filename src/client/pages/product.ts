@@ -1,10 +1,8 @@
-/** Produktsidan (/produkt/?id=…): stora bilder, val av storlek/färg, antal och "Lägg i varukorgen". */
+/** Produktsidan (/produkt/?id=…): stora bilder, val av storlek, antal och "Lägg i varukorgen". */
 import type { Product } from '../../shared/apiTypes.ts';
-import { BUNDLE_CONTENTS, BUNDLE_DISCOUNT_PERCENT, bundlePrice } from '../../shared/bundle.ts';
 import { formatSek } from '../../shared/format.ts';
 import { MAX_QUANTITY } from '../../shared/orderInput.ts';
 import { addToCart } from '../cart.ts';
-import { colorSwatch } from '../colorSwatch.ts';
 import { byId, h, nodes } from '../dom.ts';
 import { productGallery } from '../gallery.ts';
 import { type SizeGuide, productInfo } from '../productInfo.ts';
@@ -20,7 +18,7 @@ function setMetaDescription(text: string): void {
   document.querySelector('meta[name="description"]')?.setAttribute('content', text);
 }
 
-/** Storlekar/färger som knappar (radioknappar). Slut i lager visas överstruket. */
+/** Storlekar som knappar (radioknappar). Slut i lager visas överstruket. */
 function variantPicker(product: Product, onChange: () => void): HTMLFieldSetElement {
   const available = product.sizes.filter((s) => s.available);
   const options = product.sizes.map((size) => {
@@ -36,12 +34,11 @@ function variantPicker(product: Product, onChange: () => void): HTMLFieldSetElem
       'label',
       { class: 'variant-option', 'data-disabled': String(!size.available) },
       input,
-      colorSwatch(size.size),
       h('span', {}, size.size),
       size.available ? null : h('span', { class: 'visually-hidden' }, ' (slut i lager)'),
     );
   });
-  // Paket (bara en variant): valet görs automatiskt och visas inte.
+  // Bara en variant: valet görs automatiskt och visas inte.
   return h(
     'fieldset',
     { class: 'variant-picker', hidden: !hasVariantChoice(product) },
@@ -100,7 +97,7 @@ function addStructuredData(product: Product): void {
     description: product.description,
     image: product.images.map(absolute),
     sku: product.id,
-    brand: { '@type': 'Brand', name: 'Tryve UF' },
+    brand: { '@type': 'Brand', name: 'Tryve' },
     offers: {
       '@type': 'Offer',
       url: window.location.href,
@@ -117,26 +114,9 @@ function addStructuredData(product: Product): void {
   document.head.append(script);
 }
 
-/** Ruta som visar att varan blir billigare i Studentpaketet. */
-function bundleBox(product: Product, products: readonly Product[]): HTMLElement | null {
-  if (!BUNDLE_CONTENTS.some((c) => c.productId === product.id)) return null;
-  const full = bundlePrice(products);
-  const price = full - Math.round((full * BUNDLE_DISCOUNT_PERCENT) / 100);
-  return h(
-    'a',
-    { class: 'bundle-box', href: '/paket/' },
-    h('strong', {}, `Billigare i Studentpaketet – spara ${String(BUNDLE_DISCOUNT_PERCENT)} %`),
-    h(
-      'span',
-      {},
-      `Overall, två sprayfärger och spritpennor för ${formatSek(price)} i stället för ${formatSek(full)}. Välj paketet →`,
-    ),
-  );
-}
-
-function renderProduct(product: Product, products: readonly Product[]): void {
+function renderProduct(product: Product): void {
   addStructuredData(product);
-  document.title = `${product.name} – Tryve UF`;
+  document.title = `${product.name} – Tryve`;
   breadcrumb.textContent = product.name;
   setMetaDescription(product.description);
 
@@ -221,21 +201,13 @@ function renderProduct(product: Product, products: readonly Product[]): void {
         { class: 'product-summary' },
         h('h1', {}, product.name),
         h('p', { class: 'product-price' }, formatSek(product.priceSek)),
-        product.id === 'studentoverall'
-          ? h(
-              'a',
-              { class: 'campaign-pill', href: '/#kampanj' },
-              'Kampanj: gratis overall till de 5 första beställningarna',
-            )
-          : null,
-        bundleBox(product, products),
         h('p', { class: 'product-description' }, product.description),
         inStock ? form : h('p', { class: 'notice' }, 'Slut i lager just nu. Kom tillbaka snart!'),
         h(
           'ul',
           { class: 'product-perks' },
           h('li', {}, 'Betala enkelt med Swish'),
-          h('li', {}, 'Går du på Elof? Hämta gratis i skolcaféet'),
+          h('li', {}, 'Leverans med PostNord'),
           h('li', {}, '14 dagars ångerrätt'),
         ),
         ...nodes(
@@ -278,7 +250,7 @@ async function init(): Promise<void> {
       renderNotFound('Länken kan vara gammal, eller så säljer vi inte produkten längre.');
       return;
     }
-    renderProduct(product, products);
+    renderProduct(product);
     renderRelated(products, product);
   } catch (error) {
     renderNotFound(error instanceof Error ? error.message : 'Kunde inte hämta produkten.');

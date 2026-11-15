@@ -5,18 +5,13 @@
  */
 import * as v from 'valibot';
 
-import { CampaignSchema } from './campaign.ts';
-import { DeliverySchema } from './delivery.ts';
 import { ORDER_STATUSES, SELECTABLE_STATUSES } from './orderStatus.ts';
 
 export const StatusSchema = v.picklist(ORDER_STATUSES);
 /** Statusar som admin får sätta (se SELECTABLE_STATUSES). */
 export const SelectableStatusSchema = v.picklist(SELECTABLE_STATUSES);
 
-export const OrderKindSchema = v.picklist(['privat', 'klass']);
-export type OrderKind = v.InferOutput<typeof OrderKindSchema>;
-
-/** En rad i en order: en produkt i en viss storlek/färg. */
+/** En rad i en order: en produkt i en viss storlek. */
 export const OrderItemSchema = v.object({
   productId: v.string(),
   productName: v.string(),
@@ -33,23 +28,12 @@ export const OrderSchema = v.object({
   status: StatusSchema,
   name: v.string(),
   email: v.string(),
-  schoolClass: v.string(),
   street: v.string(),
   postalCode: v.string(),
   city: v.string(),
   phone: v.nullable(v.string()),
   comment: v.nullable(v.string()),
-  /** "privat" = vanlig varukorg, "klass" = klassbeställning från klassrepresentanten. */
-  kind: OrderKindSchema,
-  school: v.nullable(v.string()),
-  /** "skola" = hämtas på skolan i school (gratis), "hem" = skickas hem. */
-  delivery: DeliverySchema,
   shippingSek: v.number(),
-  /** Kampanj: belopp som swishas tillbaka i efterhand (gratis overall), och vilken kampanj. */
-  discountSek: v.number(),
-  /** Studentpaketet: rabatt som redan är avdragen från totalen. */
-  bundleDiscountSek: v.number(),
-  campaign: v.nullable(CampaignSchema),
   /** PostNords kollinummer (hemleverans), eller null. */
   trackingNumber: v.nullable(v.string()),
   items: v.array(OrderItemSchema),
@@ -76,14 +60,12 @@ export const ProductSchema = v.object({
   name: v.string(),
   description: v.string(),
   priceSek: v.number(),
-  /** Klasspris (klassbeställning med minst 25 overaller). Null = ingen rabatt. */
-  bulkPriceSek: v.nullable(v.number()),
   /** Huvudbilden. */
   image: v.string(),
-  /** Alla bilder i ordning: huvudbilden först, sedan t.ex. baksida och sidor. */
+  /** Alla bilder i ordning: huvudbilden först. */
   images: v.array(v.string()),
   featured: v.boolean(),
-  /** Vad varianterna kallas: "Storlek" (kläder) eller "Färg" (sprayfärg, pennor). */
+  /** Vad varianterna kallas, t.ex. "Storlek". */
   variantLabel: v.string(),
   sizes: v.array(ProductSizeSchema),
 });
@@ -108,15 +90,7 @@ export const PublicOrderSchema = v.object({
   street: v.string(),
   postalCode: v.string(),
   city: v.string(),
-  kind: OrderKindSchema,
-  school: v.nullable(v.string()),
-  delivery: DeliverySchema,
   shippingSek: v.number(),
-  /** Kampanj: belopp som swishas tillbaka i efterhand (gratis overall), och vilken kampanj. */
-  discountSek: v.number(),
-  /** Studentpaketet: rabatt som redan är avdragen från totalen. */
-  bundleDiscountSek: v.number(),
-  campaign: v.nullable(CampaignSchema),
   /** PostNords kollinummer (hemleverans), eller null. */
   trackingNumber: v.nullable(v.string()),
   items: v.array(OrderItemSchema),

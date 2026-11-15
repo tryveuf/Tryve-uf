@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Kassa – Tryve UF</title>
+    <title>Kassa – Tryve</title>
     <meta name="robots" content="noindex" />
     <meta name="theme-color" content="#ffffff" />
     <link rel="icon" href="/logo/favicon.png" type="image/png" />
@@ -52,12 +52,6 @@
               <p id="email-error" class="field-error" hidden></p>
             </div>
             <div class="field">
-              <label for="schoolClass">Klass</label>
-              <input id="schoolClass" name="schoolClass" type="text" autocomplete="off" autocapitalize="characters" maxlength="20" placeholder="t.ex. TE3A" aria-describedby="schoolClass-hint schoolClass-error" required />
-              <p id="schoolClass-hint" class="hint">Köper du åt någon annan? Skriv studentens klass.</p>
-              <p id="schoolClass-error" class="field-error" hidden></p>
-            </div>
-            <div class="field">
               <label for="phone">Mobilnummer för Swish <span class="optional">(valfritt)</span></label>
               <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="070-123 45 67" aria-describedby="phone-hint phone-error" />
               <p id="phone-hint" class="hint">Hjälper oss att hitta din betalning om något strular.</p>
@@ -84,13 +78,7 @@
                 <p id="city-error" class="field-error" hidden></p>
               </div>
             </div>
-            <div class="field pickup-choice">
-              <label class="checkbox">
-                <input id="schoolPickup" name="schoolPickup" type="checkbox" />
-                <span><strong>Jag går på Elof Lindälvs gymnasium</strong> – hämta gratis i skolcaféet i stället för hemleverans.</span>
-              </label>
-              <p id="delivery-hint" class="hint">Hemleverans 49 kr – skickas med PostNord inom 1–3 arbetsdagar.</p>
-            </div>
+            <p class="hint">Leverans med PostNord inom 1–3 arbetsdagar. Frakt 49 kr.</p>
             <div class="field">
               <label for="comment">Övrig kommentar <span class="optional">(valfritt)</span></label>
               <textarea id="comment" name="comment" maxlength="500" aria-describedby="comment-error"></textarea>

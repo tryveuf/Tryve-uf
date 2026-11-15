@@ -189,18 +189,6 @@
   max-width: 220px;
 }
 
-.kind-badge {
-  display: inline-block;
-  margin-bottom: 4px;
-  padding: 1px 8px;
-  border-radius: 0;
-  background: var(--text);
-  color: var(--bg);
-  font-size: 0.72rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
 .items {
   min-width: 200px;
 }
@@ -327,22 +315,6 @@
 code {
   word-break: break-all;
   font-size: 0.85rem;
-}
-
-/* Leveranssätt under adressen: skolhämtning markeras så att den syns i packlistan. */
-.delivery-tag {
-  margin-top: 4px;
-  font-size: 0.8rem;
-  color: var(--muted);
-}
-
-.delivery-tag-school {
-  display: inline-block;
-  padding: 2px 8px;
-  border-radius: 0;
-  background: #eef4ff;
-  color: #1f3f8a;
-  font-weight: 600;
 }
 
 /* ---------- Utskrift av ordrar (packsedlar) ---------- */
@@ -475,18 +447,6 @@ code {
   }
 }
 
-/* Kampanj (gratis overall / flak Celsius) syns tydligt i listan och på packsedeln. */
-.campaign-tag {
-  display: inline-block;
-  margin-top: 4px;
-  padding: 2px 8px;
-  border-radius: 0;
-  background: #fff1d6;
-  color: #7a4b00;
-  font-size: 0.8rem;
-  font-weight: 700;
-}
-
 @media print {
   .print-campaign {
     margin: 0 0 3mm;
@@ -538,4 +498,16 @@ code {
   background: var(--error);
   border-color: var(--error);
   color: #fff;
+}
+
+/* T-märket bredvid TRYVE i adminpanelens sidhuvud */
+.admin-header .logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo-mark {
+  width: auto;
+  height: 26px;
 }

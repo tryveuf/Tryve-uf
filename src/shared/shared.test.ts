@@ -9,7 +9,7 @@ describe('normalizeSource', () => {
     [null, 'webb'],
     ['', 'webb'],
     ['qr', 'qr'],
-    ['QR-Skolan', 'qr-skolan'],
+    ['QR-Butik', 'qr-butik'],
     ['qr mässa', 'qr-massa'],
     ['qr-<script>', 'qr-script'],
   ])('%s → %s', (input, expected) => {
@@ -17,7 +17,7 @@ describe('normalizeSource', () => {
   });
 
   it('delar in i kanaler', () => {
-    expect(sourceChannel('qr-skolan')).toBe('QR');
+    expect(sourceChannel('qr-butik')).toBe('QR');
     expect(sourceChannel('webb')).toBe('Webb');
   });
 });

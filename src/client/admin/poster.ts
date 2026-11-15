@@ -10,7 +10,7 @@ export const PUBLIC_SITE_URL: string =
     ? configuredSiteUrl.replace(/\/+$/u, '')
     : 'https://tryve.se';
 
-/** "skolan" → { source: "qr-skolan", url: "https://tryve.se/bestall/?kalla=qr-skolan" } */
+/** "butik" → { source: "qr-butik", url: "https://tryve.se/bestall/?kalla=qr-butik" } */
 export function posterTarget(place: string): { source: string; url: string } {
   const trimmed = place.trim();
   const source = trimmed === '' ? 'qr' : normalizeSource(`qr-${trimmed}`);
@@ -77,7 +77,7 @@ export function drawPoster(canvas: HTMLCanvasElement, options: PosterOptions): v
     ctx.drawImage(options.logo, (width - markWidth) / 2, margin * 0.6, markWidth, markHeight);
   }
   ctx.font = `700 ${String(Math.round(width * 0.04))}px ${FONT}`;
-  ctx.fillText('Tryve UF', width / 2, margin * 0.6 + markHeight + width * 0.06);
+  ctx.fillText('TRYVE', width / 2, margin * 0.6 + markHeight + width * 0.06);
 
   // Rubrik
   const titleSize = Math.round(width * 0.075);

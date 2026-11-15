@@ -24,7 +24,6 @@ const DbProductSchema = v.object({
   name: v.string(),
   description: v.string(),
   priceSek: v.number(),
-  bulkPriceSek: v.nullable(v.number()),
   image: v.string(),
   images: v.array(v.string()),
   featured: v.boolean(),
@@ -57,7 +56,7 @@ export async function createOrder(input: OrderInput): Promise<CreatedOrder> {
   } catch (error) {
     if (error instanceof DbError && error.code === 'OUT_OF_STOCK') {
       throw new HttpError(409, `Tyvärr hann ${error.detail || 'en vara'} ta slut i lager.`, {
-        items: `${error.detail || 'En vara'} är slut. Ta bort den eller välj en annan storlek/färg.`,
+        items: `${error.detail || 'En vara'} är slut. Ta bort den eller välj en annan storlek.`,
       });
     }
     if (error instanceof DbError && error.code === 'PRODUCT_NOT_FOUND') {
@@ -66,13 +65,9 @@ export async function createOrder(input: OrderInput): Promise<CreatedOrder> {
       });
     }
     if (error instanceof DbError && error.code === 'TOO_MANY') {
-      throw new HttpError(
-        400,
-        'Högst 10 st av samma vara. Gör en klassbeställning för större antal.',
-        {
-          items: 'Högst 10 st av samma vara.',
-        },
-      );
+      throw new HttpError(400, 'Högst 10 st av samma vara.', {
+        items: 'Högst 10 st av samma vara.',
+      });
     }
     if (error instanceof DbError && error.code === 'EMPTY_CART') {
       throw new HttpError(400, 'Varukorgen är tom.', { items: 'Varukorgen är tom.' });

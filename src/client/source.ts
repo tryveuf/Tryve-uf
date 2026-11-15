@@ -1,5 +1,5 @@
 /**
- * Kommer kunden via en QR-kod (?kalla=qr-skolan) sparas källan för besöket,
+ * Kommer kunden via en QR-kod (?kalla=qr-butik) sparas källan för besöket,
  * så att den följer med till kassan även om kunden klickar runt först.
  */
 import { DEFAULT_SOURCE, normalizeSource } from '../shared/source.ts';

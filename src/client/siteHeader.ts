@@ -1,6 +1,7 @@
 /**
  * Körs på alla sidor (laddas från sidhuvudet): visar antal varor i varukorgen
- * och en fast "Till kassan"-rad längst ner på mobilen när varukorgen inte är tom.
+ * och en fast "Till kassan"-rad längst ner på mobilen när varukorgen inte är tom,
+ * och sköter mobilmenyn.
  */
 import { cartCount, onCartChange } from './cart.ts';
 import { captureSource } from './source.ts';
@@ -51,29 +52,36 @@ function setupScrollToTop(): void {
   }
 }
 
-const ANNOUNCEMENT_KEY = 'tryveuf-erbjudande-stangt';
-
-/** Krysset på erbjudanderaden döljer den, och valet minns i webbläsaren. */
-function setupAnnouncement(): void {
-  const bar = document.getElementById('announcement');
-  const close = document.getElementById('announcement-close');
-  if (bar === null || close === null) return;
-  try {
-    if (localStorage.getItem(ANNOUNCEMENT_KEY) === '1') bar.hidden = true;
-  } catch {
-    // Privat läge kan blockera localStorage – då visas raden som vanligt.
-  }
-  close.addEventListener('click', () => {
-    bar.hidden = true;
-    try {
-      localStorage.setItem(ANNOUNCEMENT_KEY, '1');
-    } catch {
-      // Inte sparat – raden visas igen på nästa sida.
+/**
+ * Mobilmenyn: menyknappen fäller ut länkarna under sidhuvudet. Escape eller ett
+ * klick på en länk stänger menyn. På bredare skärmar syns länkarna alltid (main.css).
+ */
+function setupMenu(): void {
+  const header = document.getElementById('site-header');
+  const toggle = document.getElementById('menu-toggle');
+  if (header === null || toggle === null) return;
+  const setOpen = (open: boolean): void => {
+    header.toggleAttribute('data-menu-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Stäng menyn' : 'Meny');
+  };
+  toggle.addEventListener('click', () => {
+    setOpen(!header.hasAttribute('data-menu-open'));
+  });
+  header.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && header.hasAttribute('data-menu-open')) {
+      setOpen(false);
+      toggle.focus();
     }
   });
+  for (const link of header.querySelectorAll('.site-nav a')) {
+    link.addEventListener('click', () => {
+      setOpen(false);
+    });
+  }
 }
 
-setupAnnouncement();
+setupMenu();
 captureSource();
 render();
 onCartChange(render);

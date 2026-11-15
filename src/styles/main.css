@@ -155,7 +155,9 @@ p {
   display: none !important;
 }
 
-/* ---------- Sidhuvud ---------- */
+/* ---------- Sidhuvud ----------
+   Mobil:  [meny]   TRYVE   [varukorg]   – länkarna fälls ut under.
+   Dator:  länkar   TRYVE   [varukorg]   – TRYVE står alltid i mitten. */
 
 .site-header {
   border-bottom: 1px solid var(--line);
@@ -167,100 +169,131 @@ p {
 
 .header-inner {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: 44px 1fr 44px;
   grid-template-areas:
-    'logo cta'
-    'nav nav';
+    'toggle logo cart'
+    'nav nav nav';
   align-items: center;
-  gap: 4px 16px;
-  padding-top: 12px;
-  padding-bottom: 4px;
+  min-height: 56px;
+  padding-left: 6px;
+  padding-right: 6px;
 }
 
 .logo {
   grid-area: logo;
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
+  justify-self: center;
   font-family: var(--font-label);
   font-weight: 400;
-  font-size: 0.9rem;
-  letter-spacing: 0.24em;
+  font-size: 1rem;
+  /* Lika mycket luft efter sista bokstaven som mellan dem, så att ordet blir exakt centrerat. */
+  letter-spacing: 0.36em;
+  padding-left: 0.36em;
   text-transform: uppercase;
   text-decoration: none;
-  margin: 0;
+  color: var(--text);
 }
 
-/* Logotypen är T-märket. Namnet bredvid är vanlig text. */
-.logo-mark {
-  width: auto;
-  height: 26px;
+/* Ikonknappar: 44 × 44 px tryckyta, tunna linjeikoner i textfärgen. */
+.icon-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  text-decoration: none;
 }
 
-/* Hela loggan (märke + TRYVE) överst på startsidan och 404-sidan */
-.hero-mark {
-  width: auto;
-  height: 96px;
-  margin-bottom: 32px;
+.icon-button:hover {
+  color: var(--graphite);
 }
 
-@media (min-width: 760px) {
-  .hero-mark {
-    height: 128px;
-  }
+.menu-toggle {
+  grid-area: toggle;
 }
 
-.header-cta {
-  grid-area: cta;
+.cart-link {
+  grid-area: cart;
+  justify-self: end;
 }
 
 .site-nav {
   grid-area: nav;
-  display: flex;
-  gap: 18px;
-  overflow-x: auto;
-  white-space: nowrap;
-  font-size: 0.95rem;
-  /* Menyn går att svepa i sidled på smala skärmar, men utan grå rullningslist. */
-  scrollbar-width: none;
-}
-
-.site-nav::-webkit-scrollbar {
   display: none;
+  flex-direction: column;
+  padding: 8px 10px 16px;
+  font-size: 0.95rem;
+  font-weight: 500;
 }
 
-@media (max-width: 759px) {
-  /* Tonar ut högerkanten så att man ser att menyn fortsätter. */
-  .site-nav {
-    mask-image: linear-gradient(to right, #000 85%, transparent);
-    padding-right: 24px;
-  }
+.site-header[data-menu-open] .site-nav {
+  display: flex;
 }
 
 .site-nav a {
   text-decoration: none;
-  color: var(--muted);
-  padding: 8px 0;
-  border-bottom: 2px solid transparent;
+  color: var(--text);
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
 }
 
-.site-nav a:hover,
+.site-nav a:last-child {
+  border-bottom: 0;
+}
+
 .site-nav a[aria-current='page'] {
-  color: var(--text);
-  border-bottom-color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+
+/* Hela loggan (märke + TRYVE) på startsidan och 404-sidan */
+.hero-mark {
+  width: auto;
+  height: 160px;
 }
 
 @media (min-width: 760px) {
   .header-inner {
-    grid-template-columns: auto 1fr auto;
-    grid-template-areas: 'logo nav cta';
-    padding-top: 14px;
-    padding-bottom: 14px;
+    grid-template-columns: 1fr auto 1fr;
+    grid-template-areas: 'nav logo cart';
+    min-height: 72px;
   }
 
-  .site-nav {
-    justify-content: center;
+  .logo {
+    font-size: 1.25rem;
+  }
+
+  .menu-toggle {
+    display: none;
+  }
+
+  .site-nav,
+  .site-header[data-menu-open] .site-nav {
+    display: flex;
+    flex-direction: row;
     gap: 32px;
+    padding: 0;
+    font-size: 0.875rem;
+  }
+
+  .site-nav a {
+    padding: 8px 0;
+    border-bottom: 1px solid transparent;
+  }
+
+  .site-nav a:hover,
+  .site-nav a[aria-current='page'] {
+    text-decoration: none;
+    border-bottom-color: var(--text);
+  }
+
+  .hero-mark {
+    height: 240px;
   }
 }
 
@@ -397,29 +430,135 @@ main:focus {
   padding: 40px 0 8px;
 }
 
+/* Startsidans topp: loggan på en vit yta bredvid texten (på mobilen ovanför). */
 .hero {
-  padding: 32px 0 40px;
+  display: grid;
+  border-bottom: 1px solid var(--line);
 }
 
-@media (min-width: 760px) {
+.hero-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 16px;
+  background: var(--soft);
+}
+
+.hero-text {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 40px 16px 48px;
+}
+
+.hero-text h1 {
+  margin: 0;
+  font-size: clamp(2.25rem, 7vw, 4rem);
+  line-height: 1.02;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.hero-text .eyebrow {
+  margin: 0;
+}
+
+.lead {
+  margin: 0;
+  max-width: 32em;
+  font-size: 1.125rem;
+  color: var(--graphite);
+}
+
+/* Tre korta principer under knappen, som på designsystemets första sida. */
+.principles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 16px 0 0;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.principles li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+@media (min-width: 900px) {
   .hero {
-    padding: 56px 0 48px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    min-height: 560px;
+  }
+
+  .hero-text {
+    justify-content: center;
+    padding: 72px 80px;
   }
 }
 
-.hero p {
-  font-size: 1.15rem;
-  color: var(--muted);
-  max-width: 34em;
+/* Etikett i Michroma: små versaler med luft mellan bokstäverna. */
+.label,
+.label-heading,
+.eyebrow {
+  font-family: var(--font-label);
+  font-weight: 400;
+  text-transform: uppercase;
 }
 
-.hero .button {
-  margin-top: 12px;
+.label {
+  font-size: 0.6875rem;
+  letter-spacing: 0.24em;
+}
+
+.label-heading {
+  margin: 0 0 24px;
+  font-size: 0.875rem;
+  letter-spacing: 0.32em;
+}
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.section-head .label-heading {
+  margin: 0;
+}
+
+/* Textlänk: understruken med en tunn linje, som i komponentbladet. */
+.text-link {
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  border-bottom: 1px solid var(--text);
+  padding-bottom: 2px;
+}
+
+.text-link:hover {
+  color: var(--muted);
+  border-bottom-color: var(--muted);
+}
+
+.section-soft {
+  background: var(--soft);
+}
+
+.center {
+  text-align: center;
+}
+
+.center .muted {
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .eyebrow {
-  font-family: var(--font-label);
-  text-transform: uppercase;
   letter-spacing: 0.28em;
   font-size: 0.7rem;
   font-weight: 400;
@@ -738,15 +877,19 @@ main:focus {
 /* Varukorgen i sidhuvudet */
 
 .cart-count {
+  position: absolute;
+  top: 6px;
+  right: 4px;
   display: inline-grid;
   place-items: center;
-  min-width: 22px;
-  height: 22px;
-  padding: 0 6px;
-  border-radius: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-size: 0.78rem;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 0.625rem;
+  font-weight: 600;
+  line-height: 1;
 }
 
 .cart-count[hidden] {
@@ -1057,15 +1200,6 @@ main:focus {
   color: var(--bg);
 }
 
-/* Färgpricken studsar till när färgen väljs. */
-.variant-option:has(input:checked) .swatch {
-  animation: swatch-pop 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
-  box-shadow:
-    inset 0 0 0 1px rgb(0 0 0 / 0.15),
-    0 0 0 2px var(--bg),
-    0 0 0 3px rgb(0 0 0 / 0.35);
-}
-
 @keyframes option-pop {
   0% {
     transform: scale(1);
@@ -1078,21 +1212,8 @@ main:focus {
   }
 }
 
-@keyframes swatch-pop {
-  0% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.45);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .variant-option:has(input:checked),
-  .variant-option:has(input:checked) .swatch {
+  .variant-option:has(input:checked){
     animation: none;
   }
 }
@@ -1208,175 +1329,6 @@ main:focus {
 
 .related {
   margin-top: 32px;
-}
-
-/* ---------- Klassbeställning ---------- */
-
-.class-intro p {
-  max-width: 44em;
-}
-
-.class-layout {
-  display: grid;
-  gap: 32px;
-  align-items: start;
-}
-
-@media (min-width: 960px) {
-  .class-layout {
-    grid-template-columns: minmax(0, 1fr) 360px;
-    gap: 48px;
-  }
-
-  .class-summary {
-    position: sticky;
-    top: 96px;
-  }
-}
-
-.class-section-title {
-  font-size: 1.1rem;
-  letter-spacing: -0.01em;
-  margin-bottom: 12px;
-}
-
-.class-products {
-  display: grid;
-  gap: 16px;
-}
-
-.class-product {
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 16px;
-}
-
-.class-product-head {
-  display: grid;
-  grid-template-columns: 64px 1fr;
-  gap: 14px;
-  align-items: center;
-  margin-bottom: 14px;
-}
-
-.class-product-head img {
-  border: 1px solid var(--line);
-  border-radius: var(--radius-small);
-  padding: 4px;
-  aspect-ratio: 1;
-  object-fit: contain;
-  background: var(--bg);
-}
-
-.class-product-head h3 {
-  margin: 0;
-}
-
-.class-product-head p {
-  margin: 2px 0 0;
-}
-
-.qty-grid {
-  display: grid;
-  gap: 8px;
-}
-
-@media (min-width: 560px) {
-  .qty-grid {
-    grid-template-columns: 1fr 1fr;
-    column-gap: 24px;
-  }
-}
-
-.qty-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 4px 0;
-}
-
-.qty-row label {
-  font-weight: 600;
-}
-
-.stepper .qty-input {
-  width: 56px;
-  min-height: 36px;
-  padding: 4px;
-  border: 0;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-  -moz-appearance: textfield;
-  appearance: textfield;
-}
-
-.stepper .qty-input:focus {
-  box-shadow: none;
-  outline: 2px solid var(--text);
-  outline-offset: -2px;
-  border-radius: 0;
-}
-
-.stepper .qty-input::-webkit-outer-spin-button,
-.stepper .qty-input::-webkit-inner-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-
-.class-summary {
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 20px;
-  display: grid;
-  gap: 14px;
-}
-
-.class-summary h2 {
-  font-size: 1.2rem;
-  margin: 0;
-}
-
-.class-summary .button-large {
-  width: 100%;
-}
-
-.progress {
-  height: 8px;
-  border-radius: 0;
-  background: var(--soft);
-  overflow: hidden;
-  margin-top: 10px;
-}
-
-.progress-bar {
-  display: block;
-  height: 100%;
-  width: var(--share, 0%);
-  background: var(--text);
-  transition: width 0.3s ease;
-}
-
-.class-lines {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 6px;
-  font-size: 0.92rem;
-}
-
-.class-lines li,
-.class-saving {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.class-saving {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.92rem;
 }
 
 /* ---------- Formulär ---------- */
@@ -1725,56 +1677,6 @@ textarea:focus {
   }
 }
 
-/* ---------- Startsidans foto (hela bilden, mörkare, med namnet ovanpå) ---------- */
-
-.home-photo {
-  position: relative;
-  margin: 0;
-  border-radius: var(--radius);
-  overflow: hidden;
-}
-
-.home-photo img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.home-photo::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: rgb(0 0 0 / 0.35);
-}
-
-.home-photo figcaption {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  color: rgb(255 255 255 / 0.85);
-  font-family: var(--font-label);
-  font-weight: 400;
-  font-size: clamp(1.6rem, 7vw, 4.5rem);
-  letter-spacing: 0.24em;
-  line-height: 1;
-  text-shadow: 0 2px 12px rgb(0 0 0 / 0.3);
-}
-
-.home-photo figcaption {
-  align-content: center;
-  gap: 0.6rem;
-}
-
-.home-photo-sub {
-  font-size: clamp(0.85rem, 2vw, 1.15rem);
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #fff;
-}
-
 /* ---------- Följ din order (orderbekräftelsen) ---------- */
 
 .order-track {
@@ -1848,24 +1750,6 @@ textarea:focus {
   box-shadow: 0 0 0 4px rgb(0 0 0 / 0.08);
 }
 
-/* ---------- Färgprickar (sprayfärgens färger) ---------- */
-
-.swatch {
-  display: inline-block;
-  flex: none;
-  width: 14px;
-  height: 14px;
-  border-radius: 0;
-  background: var(--swatch);
-  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
-  vertical-align: -2px;
-  margin-right: 8px;
-}
-
-.variant-option .swatch {
-  margin-right: 0;
-}
-
 /* Tidslinje: en tunn linje mellan prickarna, svart fram till aktuellt steg. */
 .order-track {
   gap: 0;
@@ -1890,39 +1774,6 @@ textarea:focus {
   background: var(--text);
 }
 
-/* ---------- Startsidans topp: text till vänster, overallen till höger (dator) ---------- */
-
-.hero-product {
-  display: none;
-}
-
-@media (min-width: 900px) {
-  .hero-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    align-items: center;
-    gap: 48px;
-  }
-
-  .hero-product {
-    display: block;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: #fff;
-    overflow: hidden;
-  }
-
-  .hero-product img {
-    display: block;
-    width: 100%;
-    height: auto;
-    transition: transform 0.4s ease;
-  }
-
-  .hero-product:hover img {
-    transform: scale(1.03);
-  }
-}
 
 /* Produktkort i samma rad får namn och pris på samma höjd, även om bara
    vissa kort har miniatyrbilder (subgrid: bild-raden och text-raden delas). */
@@ -1933,134 +1784,11 @@ textarea:focus {
   row-gap: 0;
 }
 
-.swatch-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.swatch-row .swatch {
-  width: 18px;
-  height: 18px;
-  margin: 0;
-}
-
-/*
- * Guld med riktigt glitter: två lager med slumpade ljusa korn (SVG-brus,
- * feTurbulence, där bara de ljusaste fläckarna behålls). Lagren blinkar
- * om vartannat, så att olika korn glimmar till – som glitter i ljus.
- */
-.swatch-glitter {
-  position: relative;
-  overflow: hidden;
-  /* Mörka korn (skuggade flagor) ovanpå guldet ger djup. */
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.6' numOctaves='1' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.32 0 0 0 0 0.05 16 0 0 0 -10.2'/%3E%3C/filter%3E%3Crect width='40' height='40' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 40px 40px,
-    var(--swatch);
-}
-
-.swatch-glitter::before,
-.swatch-glitter::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-size: 40px 40px;
-  mix-blend-mode: screen;
-  animation: glitter-twinkle 1.6s ease-in-out infinite alternate;
-}
-
-.swatch-glitter::before {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='1' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.98 0 0 0 0 0.85 18 0 0 0 -11.6'/%3E%3C/filter%3E%3Crect width='40' height='40' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-.swatch-glitter::after {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='1' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 18 0 0 0 -11.6'/%3E%3C/filter%3E%3Crect width='40' height='40' filter='url(%23n)'/%3E%3C/svg%3E");
-  animation-delay: -0.8s;
-}
-
-@keyframes glitter-twinkle {
-  from {
-    opacity: 0.15;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .swatch-glitter::before,
-  .swatch-glitter::after {
-    animation: none;
-    opacity: 0.7;
-  }
-}
-
-/* ---------- Leverans i kassan ---------- */
-
-.delivery-choice {
-  border: 0;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  gap: 8px;
-}
-
-.delivery-option {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-small);
-  cursor: pointer;
-  transition:
-    border-color 0.2s ease,
-    background-color 0.2s ease;
-}
-
-.delivery-option > span:nth-child(2) {
-  display: grid;
-  gap: 2px;
-}
-
-.delivery-option:has(input:checked) {
-  border-color: var(--text);
-  box-shadow: inset 0 0 0 1px var(--text);
-  background: rgb(0 0 0 / 0.04);
-}
-
-.delivery-option:has(input:disabled) {
-  cursor: not-allowed;
-  opacity: 0.55;
-}
-
-.delivery-price {
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.school-picker {
-  animation: fade-in 0.25s ease-out;
-}
-
-
 .order-line {
   display: flex;
   justify-content: space-between;
   margin: 0 0 6px;
   color: var(--muted);
-}
-
-@keyframes fade-in {
-  from {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
 }
 
 .field-label {
@@ -2070,166 +1798,8 @@ textarea:focus {
   margin-bottom: 4px;
 }
 
-/* ---------- Instagram i sidfoten ---------- */
+/* ---------- Sociala länkar i sidfoten ---------- */
 
-.footer-social {
-  margin: 0;
-}
-
-.instagram-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.instagram-link:hover span {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.hero-social {
-  margin: 16px 0 0;
-  font-size: 0.95rem;
-}
-
-
-/* ---------- Kampanjruta på startsidan ---------- */
-
-.promo {
-  margin-top: 28px;
-  max-width: 40em;
-}
-
-.promo .promo-eyebrow {
-  margin: 0 0 10px;
-  font-family: var(--font-label);
-  font-size: 0.7rem;
-  font-weight: 400;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
-}
-
-.promo-grid {
-  display: grid;
-  gap: 10px;
-}
-
-@media (min-width: 560px) {
-  .promo-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-.promo-card {
-  display: grid;
-  gap: 6px;
-  padding: 18px 20px;
-  border-radius: var(--radius);
-  background: var(--text);
-  color: var(--bg);
-  text-decoration: none;
-  transition: transform 0.2s ease;
-}
-
-.promo-card:hover {
-  transform: translateY(-2px);
-}
-
-.promo-big {
-  font-size: 1.5rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-}
-
-.promo-small {
-  font-size: 0.9rem;
-  opacity: 0.85;
-}
-
-.promo-note {
-  margin: 10px 0 0;
-  font-size: 0.85rem;
-  color: var(--muted);
-}
-
-.campaign-notice {
-  font-weight: 600;
-}
-
-/* ---------- Diskret erbjudanderad längst upp ---------- */
-
-.announcement {
-  position: relative;
-  margin: 0;
-  padding: 9px 44px;
-  background: var(--soft);
-  border-bottom: 1px solid var(--line);
-  color: var(--text);
-  font-size: 0.82rem;
-  text-align: center;
-  line-height: 1.4;
-}
-
-.announcement p {
-  margin: 0;
-}
-
-.announcement-close {
-  position: absolute;
-  top: 50%;
-  right: 8px;
-  transform: translateY(-50%);
-  width: 32px;
-  height: 32px;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: var(--muted);
-  font-size: 1.3rem;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.announcement-close:hover,
-.announcement-close:focus-visible {
-  background: var(--line);
-  color: var(--text);
-}
-
-.announcement a {
-  margin-left: 6px;
-  font-weight: 600;
-  text-underline-offset: 3px;
-  white-space: nowrap;
-}
-
-/* Kampanjen på produktsidan och i kassan */
-.campaign-pill {
-  display: inline-block;
-  justify-self: start;
-  width: fit-content;
-  margin: 4px 0 8px;
-  padding: 6px 18px;
-  border-radius: 0;
-  background: var(--text);
-  color: var(--bg);
-  font-size: 0.85rem;
-  font-weight: 600;
-  text-decoration: none;
-  /* Etikett med T-snitt */
-  clip-path: polygon(0 0, 100% 0, calc(100% - var(--cut-small)) 100%, var(--cut-small) 100%);
-}
-
-.campaign-hint {
-  margin: 12px 0 0;
-  padding: 12px 14px;
-  border: 1.5px solid var(--text);
-  border-radius: var(--radius-small);
-  font-size: 0.9rem;
-}
 
 /* Långa e-postadresser och länkar får brytas på smala skärmar. */
 .prose a,
@@ -2237,76 +1807,62 @@ textarea:focus {
   overflow-wrap: anywhere;
 }
 
-/* ---------- Studentpaketet ---------- */
-
-.bundle-form {
-  display: grid;
-  gap: 20px;
-}
-
-.bundle-price {
+.footer-social {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 12px;
-}
-
-.bundle-now {
-  font-size: 2rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-}
-
-.bundle-contents {
+  gap: 8px 24px;
   margin: 0;
-  padding-left: 1.1em;
+}
+
+.social-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  text-decoration: none;
+  font-size: 0.875rem;
+}
+
+.social-link:hover {
   color: var(--muted);
 }
 
-.bundle-line {
-  color: var(--text);
-  font-weight: 600;
+.footer-brand .logo {
+  display: inline-block;
+  margin-bottom: 8px;
 }
 
-.bundle-banner {
-  display: grid;
-  gap: 4px;
-  margin: 0 0 20px;
-  padding: 16px 20px;
-  border-radius: var(--radius);
-  background: var(--text);
-  color: var(--bg);
-  text-decoration: none;
+/* ---------- Bli ambassadör ---------- */
+
+.ambassador-mark {
+  width: auto;
+  height: 72px;
+  margin: 0 auto 24px;
 }
 
-.bundle-banner span {
-  opacity: 0.85;
-  font-size: 0.92rem;
-}
-
-.footer-social,
-.hero-social {
+/* Fält med ett fast tecken framför, t.ex. @ före Instagramnamnet. */
+.input-prefix {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px 20px;
+  align-items: stretch;
 }
 
-.bundle-box {
-  display: grid;
-  gap: 4px;
-  margin: 4px 0 12px;
-  padding: 14px 16px;
-  border: 2px solid var(--text);
-  border-radius: var(--radius-small);
-  color: var(--text);
-  text-decoration: none;
-}
-
-.bundle-box span {
-  font-size: 0.9rem;
+.input-prefix > span {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-right: 0;
+  background: var(--soft);
   color: var(--muted);
 }
 
-.bundle-box:hover {
-  background: var(--soft);
+.input-prefix > input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 404-sidan */
+.not-found .hero-mark {
+  height: 120px;
+  margin: 0 auto 32px;
 }

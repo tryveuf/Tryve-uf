@@ -12,7 +12,7 @@ const PostgrestErrorSchema = v.object({ message: v.string(), details: v.nullish(
 export class DbError extends Error {
   /** Felkoden vi själva skickar med "raise exception", t.ex. OUT_OF_STOCK. */
   readonly code: string;
-  /** Extra information från "using detail = …", t.ex. "Sprayfärg (Gul)". */
+  /** Extra information från "using detail = …", t.ex. "Produkt 1 (M)". */
   readonly detail: string;
 
   constructor(code: string, detail = '') {

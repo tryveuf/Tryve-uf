@@ -22,26 +22,19 @@ function item(
 }
 
 function order(overrides: Partial<Order>): Order {
-  const items = overrides.items ?? [item('Studentoverall', 'M', 1, 599)];
+  const items = overrides.items ?? [item('Produkt 1', 'M', 1, 599)];
   return {
     orderNumber: 'TU-2026-0001',
     createdAt: '2026-05-01T10:00:00Z',
     status: 'betald',
     name: 'Test Testsson',
     email: 'test@example.com',
-    schoolClass: 'TE3A',
     street: 'Gatan 1',
     postalCode: '12345',
     city: 'Stad',
     phone: null,
     comment: null,
-    kind: 'privat',
-    school: null,
-    delivery: 'hem',
     shippingSek: 0,
-    discountSek: 0,
-    bundleDiscountSek: 0,
-    campaign: null,
     trackingNumber: null,
     source: 'webb',
     paidAt: null,
@@ -59,19 +52,18 @@ describe('summarize', () => {
       order({
         orderNumber: 'TU-2026-0002',
         status: 'vantar_betalning',
-        source: 'qr-skolan',
-        items: [item('Studentoverall', 'L', 1, 599), item('Sprayfärg', 'Gul', 2, 89)],
+        source: 'qr-butik',
+        items: [item('Produkt 1', 'L', 1, 599), item('Produkt 2', 'S', 2, 89)],
       }),
       order({
         orderNumber: 'TU-2026-0003',
         status: 'avbruten',
-        items: [item('Studentoverall', 'S', 2, 599)],
+        items: [item('Produkt 1', 'S', 2, 599)],
       }),
       order({
         orderNumber: 'TU-2026-0004',
         status: 'skickad',
-        schoolClass: 'NA3B',
-        items: [item('Studentoverall', 'M', 1, 599), item('Spritpenna', 'Röd', 3, 29)],
+        items: [item('Produkt 1', 'M', 1, 599), item('Produkt 3', 'L', 3, 29)],
       }),
     ]);
     expect(summary.orderCount).toBe(3);
@@ -81,9 +73,9 @@ describe('summarize', () => {
     expect(summary.cancelledCount).toBe(1);
     expect(summary.byProduct).toEqual([
       // Lika många sålda → bokstavsordning
-      { key: 'Spritpenna', items: 3, orders: 1, amount: 87 },
-      { key: 'Studentoverall', items: 3, orders: 3, amount: 1797 },
-      { key: 'Sprayfärg', items: 2, orders: 1, amount: 178 },
+      { key: 'Produkt 1', items: 3, orders: 3, amount: 1797 },
+      { key: 'Produkt 3', items: 3, orders: 1, amount: 87 },
+      { key: 'Produkt 2', items: 2, orders: 1, amount: 178 },
     ]);
     expect(summary.bySize.find((r) => r.key === 'M')).toEqual({
       key: 'M',
