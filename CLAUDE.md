@@ -30,8 +30,10 @@ Anpassning till detta projekt:
 
 - Stack: Vite (flera sidor, ren TS utan ramverk), Netlify Functions (`netlify/functions/`), Supabase via REST
   och databasfunktioner (`supabase/schema.sql`), valibot för validering, Resend för e-post.
-- Design: vit och minimalistisk (inte marinblått och guld). Tokens ligger i `src/styles/main.css` `:root`.
-- Logotyp: kronan i `public/logo/` är ärvd från webbshopen som projektet kopierades från och ska bytas mot Tryve UF:s egen.
+- Design: svartvit och minimalistisk enligt Tryves designsystem (canvas: https://claude.ai/artifact/EYB1rPjSKYCwKzwzACW6Mx).
+  Tokens ligger i `src/styles/main.css` `:root`. Radie 0, inga skuggor, Sand bara som yta, T-snitt (clip-path) på
+  primärknappar och etiketter. Typsnitt: Inter och Michroma, självhostade via @fontsource (CSP tillåter bara 'self').
+- Logotyp: Tryves T-märke i `public/logo/` (`tryve-t.png`, `tryve-stor.png`, `tryve-mejl.png`, ikoner).
   Namnet Tryve UF skrivs som text bredvid logotypen. Domänen är tryve.se och GitHub-repot är tryveuf/Tryve-uf.
 - Produkter: studentoverall (storlek), sprayfärg och spritpenna (färg). Kolumnen `variant_label` styr etiketten.
   Overallens bilder (fram/bak/sidor) ligger i `public/bilder/overall/` och visas via kolumnen `gallery`.

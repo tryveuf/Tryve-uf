@@ -27,6 +27,9 @@ Gå igenom hela listan på den publicerade sajten (eller en deploy preview) **b�
 - [ ] En produkt där alla storlekar har lager 0 visar **Slut i lager** och går inte att beställa.
 - [ ] Sidorna fungerar i både stående och liggande läge på mobilen, utan sidledsscroll.
 - [ ] Menyn, sidfotens länkar och FAQ-sektionerna fungerar.
+- [ ] Tryve-loggan (T-märket) syns i sidhuvud och sidfot, hela loggan på startsidan, och T-ikonen i webbläsarfliken.
+- [ ] Typsnitten laddas: rubriker och text i Inter, "TRYVE UF" och små etiketter i det breda Michroma. Inga fel om typsnitt i webbläsarens konsol.
+- [ ] Tabba med tangentbordet till en svart knapp: den blir rak och får en tydlig fokusram.
 
 ## Produktsidor
 

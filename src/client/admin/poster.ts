@@ -22,7 +22,7 @@ export type PosterOptions = {
   title: string;
   subtitle: string;
   format: PageFormat;
-  /** Kronan (/logo/krona-stor.png). Null tills bilden laddats. */
+  /** T-märket (/logo/tryve-t.png). Null tills bilden laddats. */
   logo: HTMLImageElement | null;
 };
 
@@ -70,19 +70,19 @@ export function drawPoster(canvas: HTMLCanvasElement, options: PosterOptions): v
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
 
-  // Logotyp (kronan) och namnet som text under
-  const crownHeight = width * 0.12;
+  // Logotyp (T-märket) och namnet som text under
+  const markHeight = width * 0.12;
   if (options.logo !== null && options.logo.naturalHeight > 0) {
-    const crownWidth = (options.logo.naturalWidth / options.logo.naturalHeight) * crownHeight;
-    ctx.drawImage(options.logo, (width - crownWidth) / 2, margin * 0.6, crownWidth, crownHeight);
+    const markWidth = (options.logo.naturalWidth / options.logo.naturalHeight) * markHeight;
+    ctx.drawImage(options.logo, (width - markWidth) / 2, margin * 0.6, markWidth, markHeight);
   }
   ctx.font = `700 ${String(Math.round(width * 0.04))}px ${FONT}`;
-  ctx.fillText('Tryve UF', width / 2, margin * 0.6 + crownHeight + width * 0.06);
+  ctx.fillText('Tryve UF', width / 2, margin * 0.6 + markHeight + width * 0.06);
 
   // Rubrik
   const titleSize = Math.round(width * 0.075);
   ctx.font = `650 ${String(titleSize)}px ${FONT}`;
-  let y = margin * 0.6 + crownHeight + width * 0.18;
+  let y = margin * 0.6 + markHeight + width * 0.18;
   for (const line of wrapLines(ctx, options.title, textWidth)) {
     ctx.fillText(line, width / 2, y);
     y += titleSize * 1.15;

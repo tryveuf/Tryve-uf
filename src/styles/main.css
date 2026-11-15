@@ -1,25 +1,48 @@
 /* =====================================================================
-   Tryve UF – vit och minimalistisk design, mobil först.
-   Färger och mått ändras här i :root.
+   Tryve UF – designsystemet "svartvitt och skarpt", mobil först.
+   Färger, typsnitt och mått ändras här i :root.
+
+   Principer (se designsystemet på canvasen):
+   - Svart, vitt och gråtoner. Sand är enda accentfärgen och används bara
+     som yta, aldrig som text (kontrasten mot vitt är för låg).
+   - Inga rundade hörn och inga skuggor.
+   - "T-snittet": primärknappar och etiketter smalnar av nedåt i båda
+     ändarna, som tvärslån på loggans T (se --cut och .button).
+   - Michroma (brett, kantigt) för små etiketter i versaler, Inter för allt annat.
    ===================================================================== */
+
+/* Typsnitten ligger i projektet (via npm-paketen @fontsource) i stället för hos
+   Google Fonts. Då skickas inga besökaruppgifter till Google, och sajtens
+   säkerhetsregel (font-src 'self' i netlify.toml) behöver inte ändras. */
+@import '@fontsource-variable/inter/wght.css';
+@import '@fontsource/michroma/index.css';
 
 :root {
   color-scheme: light;
-  --bg: #ffffff;
-  --text: #111111;
-  --muted: #6b6b6b;
-  --line: #e7e7e7;
-  --soft: #f5f5f4;
-  --error: #b42318;
-  --error-bg: #fef3f2;
-  --ok: #067647;
-  --ok-bg: #ecfdf3;
-  --warn: #93370d;
-  --warn-bg: #fffaeb;
-  --radius: 14px;
-  --radius-small: 10px;
+  /* Färger */
+  --bg: #ffffff; /* Vit – grund */
+  --text: #0a0a0a; /* Svart – text och primärknapp */
+  --graphite: #2b2b2b; /* Grafit – brödtext och hover */
+  --muted: #6b6b6b; /* Sten – sekundär text (5.3:1 mot vitt) */
+  --line-strong: #8a8a87; /* Ramar på fält och val, tydliga nog att se (3.4:1) */
+  --line: #d9d9d6; /* Dimma – tunna linjer */
+  --soft: #f4f3f1; /* Krita – ytor och bildbakgrund */
+  --sand: #d8ccbe; /* Sand – accentyta, aldrig text */
+  --error: #b3261e;
+  --error-bg: #fbeeed;
+  --ok: #2e6b4f;
+  --ok-bg: #edf4f0;
+  --warn: #8a4b0f;
+  --warn-bg: #f7f1e8;
+  /* Form */
+  --radius: 0;
+  --radius-small: 0;
+  --cut: 12px; /* T-snittets fas på stora knappar */
+  --cut-small: 8px; /* T-snittets fas på små knappar och etiketter */
   --container: 1080px;
-  --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  /* Typsnitt */
+  --font: 'Inter Variable', Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-label: Michroma, 'Inter Variable', Arial, sans-serif;
 }
 
 *,
@@ -56,10 +79,10 @@ a {
 h1,
 h2,
 h3 {
-  line-height: 1.15;
-  letter-spacing: -0.025em;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
   margin: 0 0 0.5em;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 h1 {
@@ -158,29 +181,32 @@ p {
   grid-area: logo;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  font-weight: 700;
-  font-size: 1.2rem;
-  letter-spacing: -0.03em;
+  gap: 12px;
+  font-family: var(--font-label);
+  font-weight: 400;
+  font-size: 0.9rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
   text-decoration: none;
   margin: 0;
 }
 
-/* Logotypen är bara kronan. Namnet bredvid är vanlig text. */
-.logo-crown {
+/* Logotypen är T-märket. Namnet bredvid är vanlig text. */
+.logo-mark {
   width: auto;
-  height: 28px;
+  height: 26px;
 }
 
-.hero-crown {
+/* Hela loggan (märke + TRYVE) överst på startsidan och 404-sidan */
+.hero-mark {
   width: auto;
-  height: 120px;
-  margin-bottom: 28px;
+  height: 96px;
+  margin-bottom: 32px;
 }
 
 @media (min-width: 760px) {
-  .hero-crown {
-    height: 160px;
+  .hero-mark {
+    height: 128px;
   }
 }
 
@@ -246,43 +272,68 @@ p {
   justify-content: center;
   gap: 10px;
   min-height: 48px;
-  padding: 0 24px;
+  padding: 0 28px;
   border: 1px solid var(--text);
-  border-radius: 999px;
+  border-radius: 0;
   background: var(--text);
   color: var(--bg);
   font: inherit;
   font-weight: 600;
+  letter-spacing: 0.02em;
   text-decoration: none;
   cursor: pointer;
-  transition: opacity 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+  /* T-snittet: hörnen längst ner fasas av, som tvärslån på loggans T. */
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--cut)) 100%, var(--cut) 100%);
 }
 
 .button:hover {
-  opacity: 0.85;
+  background: var(--graphite);
+  border-color: var(--graphite);
+}
+
+/* clip-path skulle klippa bort fokusramen, så knappen blir rak när man tabbar till den. */
+.button:focus-visible {
+  clip-path: none;
 }
 
 .button:disabled,
 .button[aria-disabled='true'] {
-  opacity: 0.4;
+  background: var(--line);
+  border-color: var(--line);
+  color: var(--muted);
   cursor: not-allowed;
 }
 
+/* Sekundär knapp: vit med svart ram, rak (T-snittet är bara för primärknappar). */
 .button-secondary {
   background: var(--bg);
   color: var(--text);
+  clip-path: none;
+}
+
+.button-secondary:hover {
+  background: var(--soft);
+  border-color: var(--text);
 }
 
 .button-small {
-  min-height: 38px;
-  padding: 0 16px;
+  min-height: 40px;
+  padding: 0 18px;
   font-size: 0.9rem;
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--cut-small)) 100%, var(--cut-small) 100%);
+}
+
+.button-small.button-secondary {
+  clip-path: none;
 }
 
 .button-large {
-  min-height: 58px;
-  padding: 0 32px;
-  font-size: 1.1rem;
+  min-height: 56px;
+  padding: 0 40px;
+  font-size: 1.05rem;
   width: 100%;
 }
 
@@ -299,11 +350,12 @@ p {
   border: 2px solid var(--text);
   gap: 12px;
   min-height: 64px;
+  clip-path: none;
 }
 
 .button-swish:hover {
-  opacity: 1;
   background: var(--soft);
+  border-color: var(--text);
 }
 
 .button-swish .swish-logo {
@@ -366,10 +418,11 @@ main:focus {
 }
 
 .eyebrow {
+  font-family: var(--font-label);
   text-transform: uppercase;
-  letter-spacing: 0.12em;
-  font-size: 0.75rem;
-  font-weight: 600;
+  letter-spacing: 0.28em;
+  font-size: 0.7rem;
+  font-weight: 400;
   color: var(--muted);
   margin-bottom: 16px;
 }
@@ -438,7 +491,7 @@ main:focus {
   background: var(--warn-bg);
   color: var(--warn);
   padding: 0 4px;
-  border-radius: 4px;
+  border-radius: 0;
 }
 
 /* ---------- Produkter ---------- */
@@ -522,9 +575,9 @@ main:focus {
   place-items: center;
   padding: 0;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: 0;
   background: rgb(255 255 255 / 0.92);
-  box-shadow: 0 2px 8px rgb(0 0 0 / 0.1);
+  box-shadow: none;
   cursor: pointer;
   transition:
     opacity 0.2s ease,
@@ -595,7 +648,7 @@ main:focus {
   height: 44px;
   padding: 2px;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: 0;
   background: var(--bg);
   cursor: pointer;
 }
@@ -690,7 +743,7 @@ main:focus {
   min-width: 22px;
   height: 22px;
   padding: 0 6px;
-  border-radius: 999px;
+  border-radius: 0;
   background: var(--bg);
   color: var(--text);
   font-size: 0.78rem;
@@ -714,9 +767,10 @@ main:focus {
   gap: 12px;
   padding: 10px 10px 10px 18px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: 0;
   background: var(--bg);
-  box-shadow: 0 6px 24px rgb(0 0 0 / 0.12);
+  box-shadow: none;
+  border-color: var(--text);
   font-weight: 600;
 }
 
@@ -780,8 +834,8 @@ main:focus {
 .stepper {
   display: inline-flex;
   align-items: center;
-  border: 1px solid #cfcfcf;
-  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
 }
 
 .stepper button {
@@ -792,7 +846,7 @@ main:focus {
   font: inherit;
   font-size: 1.1rem;
   cursor: pointer;
-  border-radius: 999px;
+  border-radius: 0;
 }
 
 .stepper button:disabled {
@@ -916,7 +970,7 @@ main:focus {
 }
 
 .product-description {
-  color: #3a3a3a;
+  color: var(--graphite);
   margin-bottom: 24px;
 }
 
@@ -960,7 +1014,7 @@ main:focus {
   min-width: 56px;
   min-height: 48px;
   padding: 6px 14px;
-  border: 1px solid #cfcfcf;
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-small);
   font-weight: 550;
   cursor: pointer;
@@ -991,12 +1045,16 @@ main:focus {
   border-color: var(--text);
 }
 
-/* Vald storlek/färg: tunn svart ram och genomskinlig grå ton i stället för helsvart. */
+/* Vald storlek/färg: helsvart ruta med vit text. */
 .variant-option:has(input:checked) {
   border-color: var(--text);
-  box-shadow: inset 0 0 0 1px var(--text);
-  background: rgb(0 0 0 / 0.06);
+  background: var(--text);
+  color: var(--bg);
   animation: option-pop 0.28s ease-out;
+}
+
+.variant-option:has(input:checked) small {
+  color: var(--bg);
 }
 
 /* Färgpricken studsar till när färgen väljs. */
@@ -1045,7 +1103,8 @@ main:focus {
 }
 
 .variant-option[data-disabled='true'] {
-  color: #b0b0b0;
+  color: var(--muted);
+  background: var(--soft);
   border-color: var(--line);
   text-decoration: line-through;
   cursor: not-allowed;
@@ -1120,7 +1179,7 @@ main:focus {
 .product-details ul {
   margin: 10px 0 0;
   padding-left: 1.2em;
-  color: #3a3a3a;
+  color: var(--graphite);
 }
 
 .product-details .prose {
@@ -1256,7 +1315,7 @@ main:focus {
   box-shadow: none;
   outline: 2px solid var(--text);
   outline-offset: -2px;
-  border-radius: 6px;
+  border-radius: 0;
 }
 
 .stepper .qty-input::-webkit-outer-spin-button,
@@ -1284,7 +1343,7 @@ main:focus {
 
 .progress {
   height: 8px;
-  border-radius: 4px;
+  border-radius: 0;
   background: var(--soft);
   overflow: hidden;
   margin-top: 10px;
@@ -1390,7 +1449,7 @@ textarea {
   width: 100%;
   min-height: 50px;
   padding: 12px 14px;
-  border: 1px solid #cfcfcf;
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-small);
   background: var(--bg);
   color: var(--text);
@@ -1503,7 +1562,7 @@ textarea:focus {
 .status-badge {
   display: inline-block;
   padding: 4px 12px;
-  border-radius: 999px;
+  border-radius: 0;
   font-size: 0.85rem;
   font-weight: 600;
   border: 1px solid var(--line);
@@ -1624,7 +1683,7 @@ textarea:focus {
 
 .faq details > div {
   padding-top: 10px;
-  color: #333;
+  color: var(--graphite);
 }
 
 /* ---------- Sidfot ---------- */
@@ -1694,10 +1753,11 @@ textarea:focus {
   z-index: 1;
   display: grid;
   place-items: center;
-  color: rgb(255 255 255 / 0.7);
-  font-weight: 900;
-  font-size: clamp(2rem, 9vw, 6rem);
-  letter-spacing: 0.04em;
+  color: rgb(255 255 255 / 0.85);
+  font-family: var(--font-label);
+  font-weight: 400;
+  font-size: clamp(1.6rem, 7vw, 4.5rem);
+  letter-spacing: 0.24em;
   line-height: 1;
   text-shadow: 0 2px 12px rgb(0 0 0 / 0.3);
 }
@@ -1737,7 +1797,7 @@ textarea:focus {
   flex: none;
   width: 14px;
   height: 14px;
-  border-radius: 50%;
+  border-radius: 0;
   border: 2px solid var(--line);
   background: var(--bg);
 }
@@ -1795,7 +1855,7 @@ textarea:focus {
   flex: none;
   width: 14px;
   height: 14px;
-  border-radius: 50%;
+  border-radius: 0;
   background: var(--swatch);
   box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
   vertical-align: -2px;
@@ -2042,11 +2102,12 @@ textarea:focus {
   max-width: 40em;
 }
 
-.promo-eyebrow {
+.promo .promo-eyebrow {
   margin: 0 0 10px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+  font-weight: 400;
+  letter-spacing: 0.28em;
   text-transform: uppercase;
 }
 
@@ -2124,7 +2185,7 @@ textarea:focus {
   width: 32px;
   height: 32px;
   border: 0;
-  border-radius: 50%;
+  border-radius: 0;
   background: transparent;
   color: var(--muted);
   font-size: 1.3rem;
@@ -2151,13 +2212,15 @@ textarea:focus {
   justify-self: start;
   width: fit-content;
   margin: 4px 0 8px;
-  padding: 6px 14px;
-  border-radius: 999px;
+  padding: 6px 18px;
+  border-radius: 0;
   background: var(--text);
   color: var(--bg);
   font-size: 0.85rem;
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: none;
+  /* Etikett med T-snitt */
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--cut-small)) 100%, var(--cut-small) 100%);
 }
 
 .campaign-hint {

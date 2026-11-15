@@ -13,14 +13,14 @@ const canvas = byId('poster-canvas', HTMLCanvasElement);
 
 let logo: HTMLImageElement | null = null;
 
-/** Laddar kronan som ritas överst på affischen. */
+/** Laddar T-märket som ritas överst på affischen. */
 function loadLogo(): void {
   const image = new Image();
   image.addEventListener('load', () => {
     logo = image;
     redraw();
   });
-  image.src = '/logo/krona-stor.png';
+  image.src = '/logo/tryve-t.png';
 }
 
 function selectedFormat(): PageFormat {

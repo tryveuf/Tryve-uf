@@ -23,7 +23,7 @@ export function escapeHtml(value: string): string {
 function layout(title: string, bodyHtml: string): string {
   return `<!doctype html><html lang="sv"><body style="margin:0;background:#ffffff;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#111111;">
 <div style="max-width:560px;margin:0 auto;padding:32px 20px;">
-<p style="font-size:20px;font-weight:700;letter-spacing:-0.02em;margin:0 0 32px;"><img src="${escapeHtml(siteUrl())}/logo/krona-mejl.png" alt="" width="49" height="32" style="vertical-align:middle;margin-right:10px;border:0;"><span style="vertical-align:middle;">Tryve UF</span></p>
+<p style="font-size:20px;font-weight:700;letter-spacing:-0.02em;margin:0 0 32px;"><img src="${escapeHtml(siteUrl())}/logo/tryve-mejl.png" alt="" width="39" height="32" style="vertical-align:middle;margin-right:10px;border:0;"><span style="vertical-align:middle;">Tryve UF</span></p>
 <h1 style="font-size:22px;font-weight:600;margin:0 0 16px;">${escapeHtml(title)}</h1>
 ${bodyHtml}
 <p style="margin:40px 0 0;font-size:13px;color:#6b6b6b;">Tryve UF · Frågor? Svara på det här mejlet.</p>
