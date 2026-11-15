@@ -9,8 +9,17 @@ import { productGallery } from './gallery.ts';
 import { t } from './i18n.ts';
 
 export async function fetchProducts(): Promise<Product[]> {
-  const response = await apiGet('/api/products', ProductsResponseSchema);
-  return response.products;
+  try {
+    const response = await apiGet('/api/products', ProductsResponseSchema);
+    return response.products;
+  } catch (error) {
+    // Lokal demo utan backend: visa produkten från demoProduct.ts i stället för ett fel.
+    if (import.meta.env.DEV) {
+      const { DEMO_PRODUCTS } = await import('./demoProduct.ts');
+      return [...DEMO_PRODUCTS];
+    }
+    throw error;
+  }
 }
 
 /** Adressen till produktens egen sida. */
