@@ -44,15 +44,7 @@ export const EN: Readonly<Record<string, string>> = {
 
   // --- Startsidan ---
   'Ny kollektion': 'New collection',
-  'Beställ på en minut och betala med Swish. Vi skickar med PostNord.':
-    'Order in a minute and pay with Swish. We ship with PostNord.',
   'Handla nu': 'Shop now',
-  '01 · Stilla': '01 · Calm',
-  'Ett fokus per plagg.': 'One focus per garment.',
-  '02 · Skarp': '02 · Sharp',
-  'Raka linjer, enkel form.': 'Straight lines, simple form.',
-  '03 · Stark': '03 · Strong',
-  'Gjort för att röra sig i.': 'Made to move in.',
   'Se alla': 'See all',
   'Så funkar det': 'How it works',
   'Välj storlek': 'Choose a size',

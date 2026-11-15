@@ -484,30 +484,6 @@ main:focus {
   margin: 0;
 }
 
-.lead {
-  margin: 0;
-  max-width: 32em;
-  font-size: 1.125rem;
-  color: var(--graphite);
-}
-
-/* Tre korta principer under knappen, som på designsystemets första sida. */
-.principles {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  margin: 16px 0 0;
-  padding: 16px 0 0;
-  border-top: 1px solid var(--line);
-  list-style: none;
-}
-
-.principles li {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
 @media (min-width: 900px) {
   .hero {
     grid-template-columns: repeat(2, minmax(0, 1fr));
