@@ -36,10 +36,13 @@ Anpassning till detta projekt:
 - Logotyp: Tryves T-märke i `public/logo/` (`tryve-t.png`, `tryve-stor.png`, `tryve-mejl.png`, ikoner).
   Namnet visas som "Tryve"/"TRYVE" (utan UF), centrerat i sidhuvudet. "Tryve UF" används bara som juridiskt
   företagsnamn i köpvillkor och integritetspolicy. Domänen är tryve.se och GitHub-repot är tryveuf/Tryve-uf.
-- Produkter: en produkt, `produkt-1` ("Produkt 1", 450 kr, storlek XS–XL) i `supabase/seed.sql`. Inga paket,
+- Produkter: en produkt, `flare-tights` ("Flare tights", 450 kr, storlek XS–XL, bild i `public/bilder/flare-tights/`) i `supabase/seed.sql`. Inga paket,
   klassbeställningar, kampanjer eller skolhämtning. Alla ordrar skickas hem med PostNord (49 kr).
 - Bli ambassadör: `/bli-ambassador/` sparar ansökningar i `ambassador_applications` via `/api/ambassador`.
   Inget ambassadörskonto eller lösenord finns ännu.
+- Språk: svenska (standard) och engelska via knappen EN/SV. Svenskan i HTML är nyckeln, engelskan ligger i
+  `src/client/translations.ts`. Ny text märks med data-i18n/data-i18n-attr/data-i18n-html eller t('…'), och
+  translations.test.ts larmar om en översättning saknas.
 - Varukorg: flera varor per order (`order_items`) och en Swish-betalning per order. Varukorgen sparas i localStorage.
 - Swish läge A: "Betala med Swish" ska vara en riktig `swish://`-länk som är färdig när sidan laddats, så att den
   öppnar appen på första trycket. Använd aldrig navigering efter ett await, eftersom iOS Safari blockerar den.

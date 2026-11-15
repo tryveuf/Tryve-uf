@@ -6,6 +6,7 @@ import { type CartLine, MAX_QUANTITY, validateOrderInput } from '../../shared/or
 import { ApiError, apiPost } from '../api.ts';
 import { clearCart, getCart, onCartChange, removeFromCart, setQuantity } from '../cart.ts';
 import { byId, h, nodes } from '../dom.ts';
+import { t } from '../i18n.ts';
 import { fetchProducts, hasVariantChoice } from '../products.ts';
 import { currentSource } from '../source.ts';
 
@@ -67,10 +68,18 @@ function cartTotal(): number {
 }
 
 function stepper(line: CartLine, name: string): HTMLElement {
-  const minus = h('button', { type: 'button', 'aria-label': `Minska antal ${name}` }, '−');
+  const minus = h(
+    'button',
+    { type: 'button', 'aria-label': t('Minska antal {name}', { name }) },
+    '−',
+  );
   const plus = h(
     'button',
-    { type: 'button', 'aria-label': `Öka antal ${name}`, disabled: line.quantity >= MAX_QUANTITY },
+    {
+      type: 'button',
+      'aria-label': t('Öka antal {name}', { name }),
+      disabled: line.quantity >= MAX_QUANTITY,
+    },
     '+',
   );
   minus.addEventListener('click', () => {
@@ -83,7 +92,7 @@ function stepper(line: CartLine, name: string): HTMLElement {
     'div',
     { class: 'stepper' },
     minus,
-    h('output', { 'aria-label': `Antal ${name}` }, String(line.quantity)),
+    h('output', { 'aria-label': t('Antal {name}', { name }) }, String(line.quantity)),
     plus,
   );
 }
@@ -91,19 +100,19 @@ function stepper(line: CartLine, name: string): HTMLElement {
 function cartLine(line: CartLine): HTMLLIElement {
   const product = productFor(line);
   const available = isAvailable(line);
-  const name = `${product?.name ?? 'Okänd produkt'}, ${line.size}`;
-  const remove = h('button', { type: 'button', class: 'link-button small' }, 'Ta bort');
+  const name = `${product?.name ?? t('Okänd produkt')}, ${line.size}`;
+  const remove = h('button', { type: 'button', class: 'link-button small' }, t('Ta bort'));
   remove.addEventListener('click', () => {
     removeFromCart(line.productId, line.size);
   });
   return h(
     'li',
     { class: 'cart-line', 'data-unavailable': String(!available) },
-    h('img', { src: product?.image ?? '/bilder/placeholder.svg', alt: '', width: 64, height: 64 }),
+    h('img', { src: product?.image ?? '/bilder/placeholder.svg', alt: '', width: 64, height: 80 }),
     h(
       'div',
       {},
-      h('strong', {}, product?.name ?? 'Okänd produkt'),
+      h('strong', {}, product?.name ?? t('Okänd produkt')),
       h('br'),
       ...(product !== undefined && !hasVariantChoice(product)
         ? []
@@ -111,13 +120,13 @@ function cartLine(line: CartLine): HTMLLIElement {
             h(
               'span',
               { class: 'muted small' },
-              `${product?.variantLabel ?? 'Variant'}: ${line.size}`,
+              `${t(product?.variantLabel ?? 'Variant')}: ${line.size}`,
             ),
             h('br'),
           ]),
       available
         ? h('span', { class: 'small' }, formatSek((product?.priceSek ?? 0) * line.quantity))
-        : h('span', { class: 'small field-error' }, 'Slut i lager – ta bort raden'),
+        : h('span', { class: 'small field-error' }, t('Slut i lager – ta bort raden')),
     ),
     h('div', { class: 'cart-line-actions' }, stepper(line, name), remove),
   );
@@ -135,22 +144,22 @@ function renderCart(): void {
       h(
         'p',
         { class: 'order-line' },
-        h('span', {}, 'Varor'),
+        h('span', {}, t('Varor')),
         h('span', {}, formatSek(cartTotal())),
       ),
       h(
         'p',
         { class: 'order-line' },
-        h('span', {}, 'Frakt'),
-        h('span', {}, shippingLabel(shipping)),
+        h('span', {}, t('Frakt')),
+        h('span', {}, t(shippingLabel(shipping))),
       ),
       h(
         'p',
         { class: 'order-total' },
-        h('span', {}, 'Att betala'),
+        h('span', {}, t('Att betala')),
         h('span', {}, formatSek(cartTotal() + shipping)),
       ),
-      h('p', { class: 'muted small' }, 'Moms tillkommer inte – Tryve är inte momsregistrerat.'),
+      h('p', { class: 'muted small' }, t('Moms tillkommer inte – Tryve är inte momsregistrerat.')),
     ),
   );
   if (touched.has('items')) validateLive();
@@ -182,13 +191,13 @@ function cartErrors(): Partial<Record<string, string>> {
   const unavailable = getCart().filter((line) => !isAvailable(line));
   return unavailable.length === 0
     ? {}
-    : { items: 'Något i varukorgen är slut i lager. Ta bort det för att kunna beställa.' };
+    : { items: t('Något i varukorgen är slut i lager. Ta bort det för att kunna beställa.') };
 }
 
 function showFieldError(field: Field, message: string | undefined): void {
   const errorEl = document.getElementById(`${field}-error`);
   if (errorEl === null) return;
-  errorEl.textContent = message ?? '';
+  errorEl.textContent = message === undefined ? '' : t(message);
   errorEl.hidden = message === undefined;
   const input = field === 'items' ? null : document.getElementById(field);
   if (input === null) return;
@@ -207,7 +216,7 @@ function showErrorSummary(errors: Partial<Record<string, string>>, message: stri
     const error = errors[field];
     return error === undefined
       ? []
-      : [h('li', {}, h('a', { href: `#${field}` }, `${FIELD_LABELS[field]}: ${error}`))];
+      : [h('li', {}, h('a', { href: `#${field}` }, `${t(FIELD_LABELS[field])}: ${t(error)}`))];
   });
   errorBox.replaceChildren(
     h('strong', {}, message),
@@ -236,7 +245,7 @@ async function submit(): Promise<void> {
   const errors = allErrors();
   if (Object.keys(errors).length > 0) {
     showErrors(errors, false);
-    showErrorSummary(errors, 'Kontrollera de markerade fälten.');
+    showErrorSummary(errors, t('Kontrollera de markerade fälten.'));
     return;
   }
 
@@ -244,7 +253,7 @@ async function submit(): Promise<void> {
   hideErrorSummary();
   submitting = true;
   submitButton.disabled = true;
-  submitButton.textContent = 'Skickar beställningen …';
+  submitButton.textContent = t('Skickar beställningen …');
   try {
     const created = await apiPost('/api/orders', formValues(), CreateOrderResponseSchema);
     clearCart();
@@ -257,7 +266,7 @@ async function submit(): Promise<void> {
     showErrors(fieldErrors, false);
     showErrorSummary(
       fieldErrors,
-      error instanceof Error ? error.message : 'Något gick fel. Försök igen.',
+      error instanceof Error ? error.message : t('Något gick fel. Försök igen.'),
     );
     if (error instanceof ApiError && error.status === 409) {
       // Något tog slut under tiden: hämta nytt lager så att raden markeras.
@@ -265,7 +274,7 @@ async function submit(): Promise<void> {
       renderCart();
     }
     submitButton.disabled = false;
-    submitButton.textContent = 'Skicka beställning';
+    submitButton.textContent = t('Skicka beställning');
   }
 }
 
@@ -282,7 +291,8 @@ async function init(): Promise<void> {
   try {
     products = await fetchProducts();
   } catch (error) {
-    loading.textContent = error instanceof Error ? error.message : 'Kunde inte hämta produkterna.';
+    loading.textContent =
+      error instanceof Error ? error.message : t('Kunde inte hämta produkterna.');
     loading.className = 'notice notice-error';
     return;
   }

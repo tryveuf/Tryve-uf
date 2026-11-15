@@ -22,7 +22,7 @@ export type ProductInfo = {
 /**
  * Lägg till fakta och storleksguide här när produkten har riktiga uppgifter, t.ex.
  *
- *   'produkt-1': {
+ *   'flare-tights': {
  *     facts: ['Material: …', 'Tvätt: …'],
  *     sizeGuide: { note: 'Plaggets mått i centimeter.', table: { columns: […], rows: [[…]] } },
  *   },

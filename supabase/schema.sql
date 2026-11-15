@@ -33,7 +33,7 @@ end $$;
 
 -- Produkter. Ändra namn, pris och beskrivning direkt i Supabase Table Editor.
 create table if not exists products (
-  id          text primary key check (id ~ '^[a-z0-9-]{1,60}$'), -- t.ex. 'produkt-1'
+  id          text primary key check (id ~ '^[a-z0-9-]{1,60}$'), -- t.ex. 'flare-tights'
   name        text not null,
   description text not null default '',
   price_sek   integer not null check (price_sek > 0),            -- pris inkl. moms, hela kronor

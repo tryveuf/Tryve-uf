@@ -7,12 +7,13 @@
  */
 import type { Product } from '../shared/apiTypes.ts';
 import { h } from './dom.ts';
+import { t } from './i18n.ts';
 
 /** Så långt (i pixlar) man måste svepa för att byta bild. */
 const SWIPE_THRESHOLD = 40;
 
 function slideLabel(product: Product, index: number, total: number): string {
-  return `${product.name}, bild ${String(index + 1)} av ${String(total)}`;
+  return t('{name}, bild {index} av {total}', { name: product.name, index: index + 1, total });
 }
 
 export type GalleryOptions = {
@@ -48,7 +49,7 @@ export function productGallery(product: Product, options: GalleryOptions = {}): 
           src: images[0] ?? product.image,
           alt: product.name,
           width: imageSize,
-          height: imageSize,
+          height: imageSize * 1.25,
           loading: large ? 'eager' : 'lazy',
           decoding: 'async',
         }),
@@ -63,7 +64,7 @@ export function productGallery(product: Product, options: GalleryOptions = {}): 
       src,
       alt: slideLabel(product, index, total),
       width: imageSize,
-      height: imageSize,
+      height: imageSize * 1.25,
       loading: large && index === 0 ? 'eager' : 'lazy',
       decoding: 'async',
       'aria-hidden': index === 0 ? undefined : 'true',
@@ -83,12 +84,12 @@ export function productGallery(product: Product, options: GalleryOptions = {}): 
   const prev = h('button', {
     type: 'button',
     class: 'gallery-arrow gallery-prev',
-    'aria-label': 'Föregående bild',
+    'aria-label': t('Föregående bild'),
   });
   const next = h('button', {
     type: 'button',
     class: 'gallery-arrow gallery-next',
-    'aria-label': 'Nästa bild',
+    'aria-label': t('Nästa bild'),
   });
   const status = h('p', { class: 'visually-hidden', 'aria-live': 'polite' });
   const viewport = h(
@@ -96,8 +97,8 @@ export function productGallery(product: Product, options: GalleryOptions = {}): 
     {
       class: 'gallery-viewport',
       role: 'region',
-      'aria-roledescription': 'bildspel',
-      'aria-label': `Bilder på ${product.name}`,
+      'aria-roledescription': t('bildspel'),
+      'aria-label': t('Bilder på {name}', { name: product.name }),
     },
     wrapInLink(track, options.href),
     prev,
@@ -111,7 +112,7 @@ export function productGallery(product: Product, options: GalleryOptions = {}): 
       {
         type: 'button',
         class: 'gallery-thumb',
-        'aria-label': `Visa bild ${String(index + 1)} av ${String(total)}`,
+        'aria-label': t('Visa bild {index} av {total}', { index: index + 1, total }),
         'aria-pressed': String(index === 0),
       },
       h('img', { src, alt: '', width: 56, height: 56, loading: 'lazy', decoding: 'async' }),

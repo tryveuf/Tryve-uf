@@ -2,6 +2,7 @@
 import * as v from 'valibot';
 
 import { ApiErrorSchema } from '../shared/apiTypes.ts';
+import { t } from './i18n.ts';
 
 export class ApiError extends Error {
   readonly status: number;
@@ -33,7 +34,7 @@ async function request<TSchema extends v.GenericSchema>(
   } catch {
     throw new ApiError(
       0,
-      'Ingen kontakt med servern. Kontrollera din internetanslutning och försök igen.',
+      t('Ingen kontakt med servern. Kontrollera din internetanslutning och försök igen.'),
     );
   }
 
@@ -46,13 +47,23 @@ async function request<TSchema extends v.GenericSchema>(
 
   if (!res.ok) {
     const error = v.safeParse(ApiErrorSchema, data);
+    // Serverns meddelanden är på svenska och översätts här om de finns i ordlistan.
     throw error.success
-      ? new ApiError(res.status, error.output.error, error.output.fieldErrors ?? {})
-      : new ApiError(res.status, 'Något gick fel. Försök igen om en stund.');
+      ? new ApiError(
+          res.status,
+          t(error.output.error),
+          Object.fromEntries(
+            Object.entries(error.output.fieldErrors ?? {}).map(([field, message]) => [
+              field,
+              t(message),
+            ]),
+          ),
+        )
+      : new ApiError(res.status, t('Något gick fel. Försök igen om en stund.'));
   }
 
   const parsed = v.safeParse(schema, data);
-  if (!parsed.success) throw new ApiError(res.status, 'Oväntat svar från servern.');
+  if (!parsed.success) throw new ApiError(res.status, t('Oväntat svar från servern.'));
   return parsed.output;
 }
 

@@ -4,6 +4,7 @@
  * och sköter mobilmenyn.
  */
 import { cartCount, onCartChange } from './cart.ts';
+import { setupLanguageToggle, t, translatePage } from './i18n.ts';
 import { captureSource } from './source.ts';
 
 function render(): void {
@@ -15,7 +16,7 @@ function render(): void {
     badge.hidden = count === 0;
     link.setAttribute(
       'aria-label',
-      count === 0 ? 'Varukorg, tom' : `Varukorg, ${String(count)} varor`,
+      count === 0 ? t('Varukorg, tom') : t('Varukorg, {count} varor', { count }),
     );
   }
   const bar = document.getElementById('cart-bar');
@@ -23,7 +24,8 @@ function render(): void {
   if (bar !== null && barText !== null) {
     // Visas inte i kassan – där syns varukorgen redan.
     bar.hidden = count === 0 || window.location.pathname.startsWith('/kassa');
-    barText.textContent = `${String(count)} ${count === 1 ? 'vara' : 'varor'} i varukorgen`;
+    barText.textContent =
+      count === 1 ? t('1 vara i varukorgen') : t('{count} varor i varukorgen', { count });
   }
 }
 
@@ -63,7 +65,7 @@ function setupMenu(): void {
   const setOpen = (open: boolean): void => {
     header.toggleAttribute('data-menu-open', open);
     toggle.setAttribute('aria-expanded', String(open));
-    toggle.setAttribute('aria-label', open ? 'Stäng menyn' : 'Meny');
+    toggle.setAttribute('aria-label', open ? t('Stäng menyn') : t('Meny'));
   };
   toggle.addEventListener('click', () => {
     setOpen(!header.hasAttribute('data-menu-open'));
@@ -81,6 +83,8 @@ function setupMenu(): void {
   }
 }
 
+translatePage();
+setupLanguageToggle();
 setupMenu();
 captureSource();
 render();

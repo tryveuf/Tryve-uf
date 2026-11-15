@@ -5,8 +5,9 @@ import { MAX_QUANTITY } from '../../shared/orderInput.ts';
 import { addToCart } from '../cart.ts';
 import { byId, h, nodes } from '../dom.ts';
 import { productGallery } from '../gallery.ts';
+import { t } from '../i18n.ts';
 import { type SizeGuide, productInfo } from '../productInfo.ts';
-import { fetchProducts, hasVariantChoice, productCard } from '../products.ts';
+import { fetchProducts, hasVariantChoice, productCard, variantLabel } from '../products.ts';
 
 const container = byId('product', HTMLDivElement);
 const breadcrumb = byId('breadcrumb-current', HTMLSpanElement);
@@ -35,14 +36,14 @@ function variantPicker(product: Product, onChange: () => void): HTMLFieldSetElem
       { class: 'variant-option', 'data-disabled': String(!size.available) },
       input,
       h('span', {}, size.size),
-      size.available ? null : h('span', { class: 'visually-hidden' }, ' (slut i lager)'),
+      size.available ? null : h('span', { class: 'visually-hidden' }, ` (${t('slut i lager')})`),
     );
   });
   // Bara en variant: valet görs automatiskt och visas inte.
   return h(
     'fieldset',
     { class: 'variant-picker', hidden: !hasVariantChoice(product) },
-    h('legend', {}, product.variantLabel),
+    h('legend', {}, t(product.variantLabel)),
     h('div', { class: 'variant-options' }, ...options),
   );
 }
@@ -70,7 +71,7 @@ function sizeGuideSection(guide: SizeGuide): HTMLElement {
   return h(
     'details',
     { class: 'product-details' },
-    h('summary', {}, 'Storleksguide'),
+    h('summary', {}, t('Storleksguide')),
     h(
       'div',
       { class: 'prose' },
@@ -130,9 +131,13 @@ function renderProduct(product: Product): void {
     status.className = 'add-status';
   });
 
-  const quantityOutput = h('output', { 'aria-label': 'Antal' }, '1');
-  const minus = h('button', { type: 'button', 'aria-label': 'Minska antal', disabled: true }, '−');
-  const plus = h('button', { type: 'button', 'aria-label': 'Öka antal' }, '+');
+  const quantityOutput = h('output', { 'aria-label': t('Antal') }, '1');
+  const minus = h(
+    'button',
+    { type: 'button', 'aria-label': t('Minska antal'), disabled: true },
+    '−',
+  );
+  const plus = h('button', { type: 'button', 'aria-label': t('Öka antal') }, '+');
   const updateQuantity = (next: number): void => {
     quantity = Math.max(1, Math.min(MAX_QUANTITY, next));
     quantityOutput.textContent = String(quantity);
@@ -149,7 +154,7 @@ function renderProduct(product: Product): void {
   const addButton = h(
     'button',
     { type: 'submit', class: 'button button-large' },
-    'Lägg i varukorgen',
+    t('Lägg i varukorgen'),
   );
   const form = h(
     'form',
@@ -158,7 +163,7 @@ function renderProduct(product: Product): void {
     h(
       'div',
       { class: 'product-quantity' },
-      h('span', { class: 'product-quantity-label' }, 'Antal'),
+      h('span', { class: 'product-quantity-label' }, t('Antal')),
       h('div', { class: 'stepper' }, minus, quantityOutput, plus),
     ),
     addButton,
@@ -169,23 +174,25 @@ function renderProduct(product: Product): void {
     const selected = form.querySelector<HTMLInputElement>('input[name="variant"]:checked');
     if (selected === null) {
       status.className = 'add-status field-error';
-      status.textContent = `Välj ${product.variantLabel.toLowerCase()} först.`;
+      status.textContent = t('Välj {label} först.', { label: variantLabel(product) });
       form.querySelector<HTMLInputElement>('input[name="variant"]:not(:disabled)')?.focus();
       return;
     }
     const added = addToCart(product.id, selected.value, quantity);
     if (added === 0) {
       status.className = 'add-status field-error';
-      status.textContent = `Du har redan ${String(MAX_QUANTITY)} st i varukorgen, det är max per vara.`;
+      status.textContent = t('Du har redan {max} st i varukorgen, det är max per vara.', {
+        max: MAX_QUANTITY,
+      });
       return;
     }
     quantity = added;
     status.className = 'add-status';
     status.replaceChildren(
       hasVariantChoice(product)
-        ? `Tillagd: ${String(quantity)} × ${product.name}, ${selected.value}. `
-        : `Tillagd: ${String(quantity)} × ${product.name}. `,
-      h('a', { href: '/kassa/' }, 'Till kassan'),
+        ? `${t('Tillagd: {count} × {name}, {size}.', { count: quantity, name: product.name, size: selected.value })} `
+        : `${t('Tillagd: {count} × {name}.', { count: quantity, name: product.name })} `,
+      h('a', { href: '/kassa/' }, t('Till kassan')),
     );
     // Tillbaka till 1 st så att nästa tryck inte råkar lägga till många.
     updateQuantity(1);
@@ -202,20 +209,22 @@ function renderProduct(product: Product): void {
         h('h1', {}, product.name),
         h('p', { class: 'product-price' }, formatSek(product.priceSek)),
         h('p', { class: 'product-description' }, product.description),
-        inStock ? form : h('p', { class: 'notice' }, 'Slut i lager just nu. Kom tillbaka snart!'),
+        inStock
+          ? form
+          : h('p', { class: 'notice' }, t('Slut i lager just nu. Kom tillbaka snart!')),
         h(
           'ul',
           { class: 'product-perks' },
-          h('li', {}, 'Betala enkelt med Swish'),
-          h('li', {}, 'Leverans med PostNord'),
-          h('li', {}, '14 dagars ångerrätt'),
+          h('li', {}, t('Betala enkelt med Swish')),
+          h('li', {}, t('Leverans med PostNord')),
+          h('li', {}, t('14 dagars ångerrätt')),
         ),
         ...nodes(
           info.facts.length > 0
             ? h(
                 'details',
                 { class: 'product-details', open: true },
-                h('summary', {}, 'Om produkten'),
+                h('summary', {}, t('Om produkten')),
                 h('ul', {}, ...info.facts.map((fact) => h('li', {}, fact))),
               )
             : null,
@@ -234,11 +243,11 @@ function renderRelated(products: readonly Product[], current: Product): void {
 }
 
 function renderNotFound(message: string): void {
-  breadcrumb.textContent = 'Hittades inte';
+  breadcrumb.textContent = t('Hittades inte');
   container.replaceChildren(
-    h('h1', {}, 'Produkten hittades inte'),
+    h('h1', {}, t('Produkten hittades inte')),
     h('p', { class: 'notice notice-error', role: 'alert' }, message),
-    h('p', {}, h('a', { class: 'button', href: '/bestall/' }, 'Till alla produkter')),
+    h('p', {}, h('a', { class: 'button', href: '/bestall/' }, t('Till alla produkter'))),
   );
 }
 
@@ -247,13 +256,13 @@ async function init(): Promise<void> {
     const products = await fetchProducts();
     const product = products.find((p) => p.id === productId);
     if (product === undefined) {
-      renderNotFound('Länken kan vara gammal, eller så säljer vi inte produkten längre.');
+      renderNotFound(t('Länken kan vara gammal, eller så säljer vi inte produkten längre.'));
       return;
     }
     renderProduct(product);
     renderRelated(products, product);
   } catch (error) {
-    renderNotFound(error instanceof Error ? error.message : 'Kunde inte hämta produkten.');
+    renderNotFound(error instanceof Error ? error.message : t('Kunde inte hämta produkten.'));
   }
 }
 

@@ -9,9 +9,9 @@
 -- =====================================================================
 
 insert into products (id, name, description, price_sek, image, gallery, featured, active, sort_order, variant_label) values
-  ('produkt-1', 'Produkt 1',
-   'Här kommer produktens beskrivning. Ändra texten i Supabase → Table Editor → products.',
-   450, '/bilder/placeholder.svg', '{}', true, true, 10, 'Storlek')
+  ('flare-tights', 'Flare tights',
+   'Flare tights med hög midja och utsvängda ben. Svarta, med TRYVE i vitt på midjebandet.',
+   450, '/bilder/flare-tights/svart-sida.jpg', '{}', true, true, 10, 'Storlek')
 on conflict (id) do update set
   name = excluded.name,
   description = excluded.description,
@@ -24,13 +24,13 @@ on conflict (id) do update set
   variant_label = excluded.variant_label;
 
 -- Dölj alla andra produkter (t.ex. tidigare exempelprodukter).
-update products set active = false where id <> 'produkt-1';
+update products set active = false where id <> 'flare-tights';
 
 insert into product_sizes (product_id, size, stock, sort_order) values
-  ('produkt-1', 'XS', 10, 1),
-  ('produkt-1', 'S', 10, 2),
-  ('produkt-1', 'M', 10, 3),
-  ('produkt-1', 'L', 10, 4),
-  ('produkt-1', 'XL', 10, 5)
+  ('flare-tights', 'XS', 10, 1),
+  ('flare-tights', 'S', 10, 2),
+  ('flare-tights', 'M', 10, 3),
+  ('flare-tights', 'L', 10, 4),
+  ('flare-tights', 'XL', 10, 5)
 -- Lagret ändras inte om raden redan finns, men ordningen uppdateras.
 on conflict (product_id, size) do update set sort_order = excluded.sort_order;

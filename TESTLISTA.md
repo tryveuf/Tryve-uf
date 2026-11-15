@@ -38,7 +38,7 @@ Gå igenom hela listan på den publicerade sajten (eller en deploy preview) **b�
 - [ ] Klick på produktens namn eller bild (på startsidan och produktsidan) öppnar `/produkt/?id=…`.
 - [ ] Produktsidan visar stora bilder, pris, beskrivning, storlek som knappar (slut i lager överstruket), antal och **Lägg i varukorgen**.
 - [ ] **Lägg i varukorgen** utan vald storlek ger "Välj … först". Med val läggs rätt antal till och siffran i sidhuvudet ökar.
-- [ ] Produkt 1 kostar 450 kr och finns i XS–XL. Fyll i riktigt namn, text och bild i Supabase, och material och storleksguide i `src/client/productInfo.ts`.
+- [ ] Flare tights kostar 450 kr, finns i XS–XL och visar produktbilden. Komplettera texten i Supabase, och material och storleksguide i `src/client/productInfo.ts`.
 - [ ] "Passar bra ihop med" visar de andra produkterna.
 - [ ] En felaktig länk (`/produkt/?id=finns-inte`) visar "Produkten hittades inte".
 - [ ] På dator ligger bilderna till vänster och köpdelen till höger. På mobil ligger de under varandra.
@@ -73,6 +73,12 @@ Gå igenom hela listan på den publicerade sajten (eller en deploy preview) **b�
 - [ ] Tryve får en notis till `SHOP_EMAIL`.
 - [ ] Länken i mejlet öppnar orderbekräftelsen.
 - [ ] En ändrad länk (fel token) ger "Vi hittar inte beställningen".
+
+## Språk
+
+- [ ] Knappen **EN** i sidhuvudet byter till engelska på alla sidor (meny, startsida, produkter, kassa, orderbekräftelse, ambassadör, FAQ, köpvillkor, integritetspolicy) och visar sedan **SV**.
+- [ ] Språket finns kvar när man byter sida och laddar om. **SV** byter tillbaka.
+- [ ] På engelska ger ett tomt kassaformulär engelska felmeddelanden.
 
 ## Bli ambassadör
 

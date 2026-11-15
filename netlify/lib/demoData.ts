@@ -27,7 +27,7 @@ const FIRST_NAMES = [
 const LAST_NAMES = ['Exempelsson', 'Testberg', 'Demoström', 'Påhittad', 'Provlund', 'Låtsasdal'];
 const CITIES = ['Exempelstad', 'Teststad', 'Demoby'];
 const SOURCES = ['webb', 'webb', 'webb', 'qr', 'qr-butik', 'qr-massa'];
-const PRODUCT = { id: 'produkt-1', name: 'Produkt 1', price: 450 } as const;
+const PRODUCT = { id: 'flare-tights', name: 'Flare tights', price: 450 } as const;
 const SIZES = ['XS', 'S', 'M', 'L', 'XL'] as const;
 const STATUSES: readonly OrderStatus[] = [
   'vantar_betalning',

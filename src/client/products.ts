@@ -6,6 +6,7 @@ import { apiGet } from './api.ts';
 import { addToCart } from './cart.ts';
 import { h } from './dom.ts';
 import { productGallery } from './gallery.ts';
+import { t } from './i18n.ts';
 
 export async function fetchProducts(): Promise<Product[]> {
   const response = await apiGet('/api/products', ProductsResponseSchema);
@@ -15,6 +16,11 @@ export async function fetchProducts(): Promise<Product[]> {
 /** Adressen till produktens egen sida. */
 export function productUrl(product: Product): string {
   return `/produkt/?id=${encodeURIComponent(product.id)}`;
+}
+
+/** Variantens namn i löptext, t.ex. "storlek" eller "size". */
+export function variantLabel(product: Product): string {
+  return t(product.variantLabel).toLowerCase();
 }
 
 export function availableSizes(product: Product): string[] {
@@ -31,15 +37,17 @@ function variantSummary(product: Product): string {
   const sizes = availableSizes(product);
   const first = sizes[0];
   const last = sizes.at(-1);
-  if (first === undefined || last === undefined) return 'Slut i lager';
+  if (first === undefined || last === undefined) return t('Slut i lager');
   if (!hasVariantChoice(product)) return first;
   if (product.variantLabel !== 'Storlek') {
     return sizes.length === 1
       ? first
       : `${String(sizes.length)} ${product.variantLabel.toLowerCase()}er`;
   }
-  if (sizes.length === 1) return first === 'En storlek' ? 'En storlek' : `Storlek ${first}`;
-  return `Storlekar ${first}–${last}`;
+  if (sizes.length === 1) {
+    return first === 'En storlek' ? t('En storlek') : t('Storlek {size}', { size: first });
+  }
+  return t('Storlekar {first}–{last}', { first, last });
 }
 
 /**
@@ -55,7 +63,7 @@ function addToCartForm(product: Product): HTMLElement {
     { id: selectId, 'aria-describedby': `${selectId}-status`, hidden: !choice },
     ...(sizes.length === 1
       ? []
-      : [h('option', { value: '' }, `Välj ${product.variantLabel.toLowerCase()}`)]),
+      : [h('option', { value: '' }, t('Välj {label}', { label: variantLabel(product) }))]),
     ...sizes.map((s) => h('option', { value: s.size }, s.size)),
   );
   const status = h('p', {
@@ -65,8 +73,12 @@ function addToCartForm(product: Product): HTMLElement {
   });
   const button = h(
     'button',
-    { type: 'submit', class: 'button', 'aria-label': `Lägg ${product.name} i varukorgen` },
-    'Lägg till',
+    {
+      type: 'submit',
+      class: 'button',
+      'aria-label': t('Lägg {name} i varukorgen', { name: product.name }),
+    },
+    t('Lägg till'),
   );
   const form = h(
     'form',
@@ -74,7 +86,7 @@ function addToCartForm(product: Product): HTMLElement {
     h(
       'label',
       { for: selectId, class: 'visually-hidden' },
-      `${product.variantLabel} för ${product.name}`,
+      t('{label} för {name}', { label: t(product.variantLabel), name: product.name }),
     ),
     select,
     button,
@@ -84,19 +96,23 @@ function addToCartForm(product: Product): HTMLElement {
     event.preventDefault();
     if (select.value === '') {
       status.className = 'add-status small field-error';
-      status.textContent = `Välj ${product.variantLabel.toLowerCase()} först.`;
+      status.textContent = t('Välj {label} först.', { label: variantLabel(product) });
       select.focus();
       return;
     }
     if (addToCart(product.id, select.value) === 0) {
       status.className = 'add-status small field-error';
-      status.textContent = `Du har redan ${String(MAX_QUANTITY)} st i varukorgen, det är max per vara.`;
+      status.textContent = t('Du har redan {max} st i varukorgen, det är max per vara.', {
+        max: MAX_QUANTITY,
+      });
       return;
     }
     status.className = 'add-status small';
     status.replaceChildren(
-      choice ? `Tillagd: ${product.name}, ${select.value}. ` : `Tillagd: ${product.name}. `,
-      h('a', { href: '/kassa/' }, 'Till kassan'),
+      choice
+        ? `${t('Tillagd: {name}, {size}.', { name: product.name, size: select.value })} `
+        : `${t('Tillagd: {name}.', { name: product.name })} `,
+      h('a', { href: '/kassa/' }, t('Till kassan')),
     );
   });
   return form;
@@ -121,7 +137,11 @@ export function productCard(product: Product): HTMLElement {
       ),
       inStock
         ? addToCartForm(product)
-        : h('span', { class: 'button button-secondary', 'aria-disabled': 'true' }, 'Slut i lager'),
+        : h(
+            'span',
+            { class: 'button button-secondary', 'aria-disabled': 'true' },
+            t('Slut i lager'),
+          ),
     ),
   );
 }
@@ -144,14 +164,14 @@ export async function renderProductGrid(
     container.replaceChildren(
       ...(products.length > 0
         ? products.map(productCard)
-        : [h('p', { class: 'muted' }, 'Inga produkter just nu – kom tillbaka snart!')]),
+        : [h('p', { class: 'muted' }, t('Inga produkter just nu – kom tillbaka snart!'))]),
     );
   } catch (error) {
     container.replaceChildren(
       h(
         'p',
         { class: 'notice notice-error', role: 'alert' },
-        error instanceof Error ? error.message : 'Kunde inte hämta produkterna.',
+        error instanceof Error ? error.message : t('Kunde inte hämta produkterna.'),
       ),
     );
   } finally {

@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Produkt – Tryve</title>
+    <title data-i18n>Produkt – Tryve</title>
     <meta name="description" content="Produkter från Tryve. Betala med Swish, leverans med PostNord." />
     <meta name="theme-color" content="#ffffff" />
     <meta property="og:site_name" content="Tryve" />
@@ -24,21 +24,21 @@
     <!-- @header -->
     <main id="main">
       <div class="container">
-        <nav class="breadcrumb" aria-label="Brödsmulor">
-          <a href="/bestall/">Produkter</a>
+        <nav class="breadcrumb" aria-label="Brödsmulor" data-i18n-attr="aria-label">
+          <a href="/bestall/" data-i18n>Produkter</a>
           <span aria-hidden="true">/</span>
-          <span id="breadcrumb-current" aria-current="page">Produkt</span>
+          <span id="breadcrumb-current" aria-current="page" data-i18n>Produkt</span>
         </nav>
         <div id="product" aria-live="polite">
           <div class="product-page">
             <div class="skeleton product-page-skeleton" aria-hidden="true"></div>
-            <p class="muted">Hämtar produkten …</p>
+            <p class="muted" data-i18n>Hämtar produkten …</p>
           </div>
         </div>
-        <noscript><p class="notice">Slå på JavaScript för att se produkten och beställa.</p></noscript>
+        <noscript><p class="notice" data-i18n>Slå på JavaScript för att se produkten och beställa.</p></noscript>
 
         <section id="related" class="section related" aria-labelledby="related-heading" hidden>
-          <h2 id="related-heading">Passar bra ihop med</h2>
+          <h2 id="related-heading" data-i18n>Passar bra ihop med</h2>
           <div id="related-grid" class="product-grid"></div>
         </section>
       </div>

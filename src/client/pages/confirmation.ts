@@ -15,6 +15,7 @@ import {
 import type { OrderStatus } from '../../shared/orderStatus.ts';
 import { apiGet, apiPost } from '../api.ts';
 import { byId, h, isMobileDevice, nodes } from '../dom.ts';
+import { t } from '../i18n.ts';
 import { qrCanvas } from '../qr.ts';
 
 const container = byId('order', HTMLDivElement);
@@ -24,21 +25,26 @@ const token = params.get('t') ?? '';
 const returnedFromSwish = params.has('swish');
 
 const STATUS_TEXT: Record<OrderStatus, string> = {
-  vantar_betalning:
+  vantar_betalning: t(
     'Din order behandlas först när vi har bekräftat att betalningen har kommit in till oss. Vi stämmer av inkomna Swish-betalningar manuellt, oftast inom ett dygn, och den här sidan uppdateras automatiskt när betalningen är registrerad. Du får även en bekräftelse via e-post.',
-  betald:
+  ),
+  betald: t(
     'Tack! Vi har tagit emot din betalning. Nu packar vi din beställning och skickar den inom 1–3 arbetsdagar.',
-  packad:
+  ),
+  packad: t(
     'Tack! Vi har tagit emot din betalning. Nu packar vi din beställning och skickar den inom 1–3 arbetsdagar.',
-  skickad: 'Din beställning är skickad med PostNord.',
-  levererad: 'Din beställning är levererad. Tack för att du handlar hos Tryve!',
-  avbruten: 'Beställningen är avbruten. Kontakta oss om du har frågor.',
+  ),
+  skickad: t('Din beställning är skickad med PostNord.'),
+  levererad: t('Din beställning är levererad. Tack för att du handlar hos Tryve!'),
+  avbruten: t('Beställningen är avbruten. Kontakta oss om du har frågor.'),
 };
 
 /** Statustexten. Skickad utan kollinummer får en egen text. */
 function statusText(order: PublicOrder): string {
   if (order.status === 'skickad' && order.trackingNumber === null) {
-    return 'Din beställning är skickad med PostNord. Kollinumret för spårning dyker upp här så snart vi har registrerat det.';
+    return t(
+      'Din beställning är skickad med PostNord. Kollinumret för spårning dyker upp här så snart vi har registrerat det.',
+    );
   }
   return STATUS_TEXT[order.status];
 }
@@ -54,23 +60,23 @@ function orderStatusUrl(): string {
 
 function details(order: PublicOrder): HTMLElement {
   const rows: [string, string][] = [
-    ['Ordernummer', order.orderNumber],
-    ['Beställd', formatDateTime(order.createdAt)],
+    [t('Ordernummer'), order.orderNumber],
+    [t('Beställd'), formatDateTime(order.createdAt)],
     ...order.items.map((item): [string, string] => [
-      `${String(item.quantity)} st`,
+      t('{count} st', { count: item.quantity }),
       `${item.productName}, ${item.size} – ${formatSek(item.lineTotalSek)}`,
     ]),
     [
-      'Adress',
+      t('Adress'),
       `${order.name}, ${order.street}, ${formatPostalCode(order.postalCode)} ${order.city}`,
     ],
-    ['E-post', order.email],
-    ['Leverans', 'PostNord'],
-    ['Frakt', shippingLabel(order.shippingSek)],
-    ['Att betala', formatSek(order.totalSek)],
+    [t('E-post'), order.email],
+    [t('Leverans'), 'PostNord'],
+    [t('Frakt'), t(shippingLabel(order.shippingSek))],
+    [t('Att betala'), formatSek(order.totalSek)],
   ];
   const tracking: [string, Node][] =
-    order.trackingNumber === null ? [] : [['Kollinummer', trackingLink(order.trackingNumber)]];
+    order.trackingNumber === null ? [] : [[t('Kollinummer'), trackingLink(order.trackingNumber)]];
   return h(
     'dl',
     { class: 'details-list' },
@@ -86,7 +92,7 @@ function details(order: PublicOrder): HTMLElement {
  */
 function swishLabel(): (HTMLElement | string)[] {
   return [
-    h('span', {}, 'Betala med'),
+    h('span', {}, t('Betala med')),
     h('img', {
       class: 'swish-logo',
       src: '/logo/swish.png',
@@ -106,9 +112,9 @@ function manualDetails(swish: ManualSwish): HTMLElement {
     { class: 'swish-details' },
     h('dt', {}, 'Swish-nummer'),
     h('dd', {}, formatSwishNumber(swish.payee)),
-    h('dt', {}, 'Belopp'),
+    h('dt', {}, t('Belopp')),
     h('dd', {}, formatSek(swish.amountSek)),
-    h('dt', {}, 'Meddelande'),
+    h('dt', {}, t('Meddelande')),
     h('dd', {}, swish.message),
   );
 }
@@ -117,9 +123,9 @@ function qrInstructions(): HTMLElement {
   return h(
     'p',
     {},
-    'Öppna Swish-appen på mobilen, tryck på ',
-    h('strong', {}, 'Skanna'),
-    ' och rikta kameran mot koden.',
+    t('Öppna Swish-appen på mobilen, tryck på '),
+    h('strong', {}, t('Skanna')),
+    t(' och rikta kameran mot koden.'),
   );
 }
 
@@ -128,14 +134,16 @@ function showManualQr(target: HTMLElement, swish: ManualSwish): void {
     h(
       'div',
       { class: 'qr-box' },
-      qrCanvas(swish.qrData, 240, 'QR-kod för Swish-betalning'),
+      qrCanvas(swish.qrData, 240, t('QR-kod för Swish-betalning')),
       qrInstructions(),
       manualDetails(swish),
     ),
     h(
       'p',
       { class: 'muted small' },
-      'Uppgifterna är ifyllda i förväg. Vi bekräftar betalningen så snart vi sett den, oftast inom ett dygn, och mejlar dig.',
+      t(
+        'Uppgifterna är ifyllda i förväg. Vi bekräftar betalningen så snart vi sett den, oftast inom ett dygn, och mejlar dig.',
+      ),
     ),
   );
 }
@@ -149,7 +157,7 @@ function showQr(target: HTMLElement, start: SwishStart): void {
       h(
         'p',
         { class: 'notice' },
-        'QR-koden kunde inte visas. Öppna den här sidan på mobilen och tryck på knappen igen.',
+        t('QR-koden kunde inte visas. Öppna den här sidan på mobilen och tryck på knappen igen.'),
       ),
     );
   } else {
@@ -159,13 +167,13 @@ function showQr(target: HTMLElement, start: SwishStart): void {
         { class: 'qr-box' },
         h('img', {
           src: start.qrImage,
-          alt: 'QR-kod för Swish-betalning',
+          alt: t('QR-kod för Swish-betalning'),
           width: 240,
           height: 240,
         }),
         instructions,
       ),
-      h('p', { class: 'muted small' }, 'Sidan uppdateras automatiskt när betalningen är klar.'),
+      h('p', { class: 'muted small' }, t('Sidan uppdateras automatiskt när betalningen är klar.')),
     );
   }
 }
@@ -187,10 +195,10 @@ async function startPayment(button: HTMLButtonElement, result: HTMLElement): Pro
           h(
             'p',
             {},
-            'Swish öppnas … Kommer du tillbaka hit utan att ha betalat? Tryck på knappen igen.',
+            t('Swish öppnas … Kommer du tillbaka hit utan att ha betalat? Tryck på knappen igen.'),
           ),
           start.mode === 'manual' ? manualDetails(start) : null,
-          h('button', { type: 'button', class: 'link-button small' }, 'Visa QR-kod i stället'),
+          h('button', { type: 'button', class: 'link-button small' }, t('Visa QR-kod i stället')),
         ),
       );
       result.querySelector('button')?.addEventListener('click', () => {
@@ -205,7 +213,7 @@ async function startPayment(button: HTMLButtonElement, result: HTMLElement): Pro
       h(
         'p',
         { class: 'notice notice-error', role: 'alert' },
-        error instanceof Error ? error.message : 'Kunde inte starta Swish.',
+        error instanceof Error ? error.message : t('Kunde inte starta Swish.'),
       ),
     );
   } finally {
@@ -233,7 +241,7 @@ function manualPayButton(
       const showQrButton = h(
         'button',
         { type: 'button', class: 'link-button small' },
-        'Visa QR-kod i stället',
+        t('Visa QR-kod i stället'),
       );
       showQrButton.addEventListener('click', () => {
         showManualQr(result, swish);
@@ -242,7 +250,7 @@ function manualPayButton(
         h(
           'p',
           {},
-          'Swish öppnas … Kommer du tillbaka hit utan att ha betalat? Tryck på knappen igen.',
+          t('Swish öppnas … Kommer du tillbaka hit utan att ha betalat? Tryck på knappen igen.'),
         ),
         manualDetails(swish),
         showQrButton,
@@ -282,19 +290,21 @@ function paymentSection(order: PublicOrder): HTMLElement {
   return h(
     'section',
     { class: 'pay-box', 'aria-labelledby': 'pay-heading' },
-    h('h2', { id: 'pay-heading' }, `Betala ${formatSek(order.totalSek)}`),
+    h('h2', { id: 'pay-heading' }, t('Betala {amount}', { amount: formatSek(order.totalSek) })),
     returnedFromSwish && order.paymentMode === 'manual'
       ? h(
           'p',
           { class: 'notice notice-ok' },
-          'Har du redan betalat? Då behöver du inte göra något mer. Vi kontrollerar betalningen och mejlar dig när den är registrerad. Betala inte igen.',
+          t(
+            'Har du redan betalat? Då behöver du inte göra något mer. Vi kontrollerar betalningen och mejlar dig när den är registrerad. Betala inte igen.',
+          ),
         )
       : h(
           'p',
           { class: 'muted' },
           isMobileDevice()
-            ? 'Swish-appen öppnas med allt ifyllt.'
-            : 'En QR-kod visas som du skannar med Swish-appen.',
+            ? t('Swish-appen öppnas med allt ifyllt.')
+            : t('En QR-kod visas som du skannar med Swish-appen.'),
         ),
     button,
     result,
@@ -309,9 +319,9 @@ type TrackStep = { label: string; hint: string };
  */
 function trackSteps(): TrackStep[] {
   return [
-    { label: 'Beställning mottagen', hint: 'Väntar på din Swish-betalning.' },
-    { label: 'Betalning bekräftad', hint: 'Vi packar din beställning.' },
-    { label: 'Skickad med PostNord', hint: 'Följ paketet med kollinumret.' },
+    { label: t('Beställning mottagen'), hint: t('Väntar på din Swish-betalning.') },
+    { label: t('Betalning bekräftad'), hint: t('Vi packar din beställning.') },
+    { label: t('Skickad med PostNord'), hint: t('Följ paketet med kollinumret.') },
   ];
 }
 
@@ -339,11 +349,11 @@ function tracker(order: PublicOrder): HTMLElement | null {
   return h(
     'section',
     { class: 'section', 'aria-labelledby': 'track-heading' },
-    h('h2', { id: 'track-heading' }, 'Följ din order'),
+    h('h2', { id: 'track-heading' }, t('Följ din order')),
     h(
       'p',
       { class: 'track-step' },
-      `Steg ${String(current + 1)} av ${String(steps.length)}: `,
+      `${t('Steg {step} av {total}:', { step: current + 1, total: steps.length })} `,
       h('strong', {}, steps[current]?.label ?? ''),
     ),
     h(
@@ -379,7 +389,7 @@ function tracker(order: PublicOrder): HTMLElement | null {
           h(
             'p',
             {},
-            'Kollinummer (PostNord): ',
+            t('Kollinummer (PostNord): '),
             h('strong', {}, trackingLink(order.trackingNumber)),
           ),
           h(
@@ -390,31 +400,33 @@ function tracker(order: PublicOrder): HTMLElement | null {
               target: '_blank',
               rel: 'noopener',
             },
-            'Spåra paketet hos PostNord',
+            t('Spåra paketet hos PostNord'),
           ),
         ),
     h(
       'p',
       { class: 'muted small' },
-      'Sidan uppdateras automatiskt när statusen ändras. Du kan också öppna den igen via länken i ditt bekräftelsemejl.',
+      t(
+        'Sidan uppdateras automatiskt när statusen ändras. Du kan också öppna den igen via länken i ditt bekräftelsemejl.',
+      ),
     ),
   );
 }
 
 /** Rubriken: tack först när betalningen är gjord, inte innan. */
 function heading(order: PublicOrder): string {
-  if (order.status === 'vantar_betalning') return 'Slutför din beställning';
-  if (order.status === 'avbruten') return 'Beställningen är avbruten';
-  return 'Tack för din beställning!';
+  if (order.status === 'vantar_betalning') return t('Slutför din beställning');
+  if (order.status === 'avbruten') return t('Beställningen är avbruten');
+  return t('Tack för din beställning!');
 }
 
 function render(order: PublicOrder): void {
   const unpaid = order.status === 'vantar_betalning';
   shownTrackingNumber = order.trackingNumber;
-  document.title = `${unpaid ? 'Betala' : 'Order'} ${order.orderNumber} – Tryve`;
+  document.title = `${unpaid ? t('Betala') : t('Order')} ${order.orderNumber} – Tryve`;
   container.replaceChildren(
     ...nodes(
-      h('p', { class: 'eyebrow' }, `Order ${order.orderNumber}`),
+      h('p', { class: 'eyebrow' }, `${t('Order')} ${order.orderNumber}`),
       h('h1', {}, heading(order)),
       h(
         'p',
@@ -422,7 +434,7 @@ function render(order: PublicOrder): void {
         h(
           'span',
           { class: 'status-badge', 'data-status': order.status },
-          statusLabel(order.status),
+          t(statusLabel(order.status)),
         ),
       ),
       h('p', { 'aria-live': 'polite' }, statusText(order)),
@@ -438,8 +450,10 @@ function render(order: PublicOrder): void {
         'p',
         { class: 'muted small' },
         unpaid
-          ? 'Vi har mejlat dig en länk till den här sidan, så att du kan betala senare om du vill.'
-          : 'Spara mejlet från oss – länken i det leder hit om du vill se din beställning igen.',
+          ? t(
+              'Vi har mejlat dig en länk till den här sidan, så att du kan betala senare om du vill.',
+            )
+          : t('Spara mejlet från oss – länken i det leder hit om du vill se din beställning igen.'),
       ),
     ),
   );
@@ -496,13 +510,13 @@ async function init(): Promise<void> {
     if (!isFinal(order)) schedulePoll(order.status, pollDelay(order));
   } catch (error) {
     container.replaceChildren(
-      h('h1', {}, 'Beställningen hittades inte'),
+      h('h1', {}, t('Beställningen hittades inte')),
       h(
         'p',
         { class: 'notice notice-error', role: 'alert' },
-        error instanceof Error ? error.message : 'Något gick fel.',
+        error instanceof Error ? error.message : t('Något gick fel.'),
       ),
-      h('p', {}, h('a', { href: '/bestall/' }, 'Till produkterna')),
+      h('p', {}, h('a', { href: '/bestall/' }, t('Till produkterna'))),
     );
   }
 }

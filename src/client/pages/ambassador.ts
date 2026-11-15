@@ -3,6 +3,7 @@ import { validateAmbassadorInput } from '../../shared/ambassadorInput.ts';
 import { OkResponseSchema } from '../../shared/apiTypes.ts';
 import { ApiError, apiPost } from '../api.ts';
 import { byId, h } from '../dom.ts';
+import { t } from '../i18n.ts';
 
 const FIELDS = [
   'firstName',
@@ -63,7 +64,7 @@ function errorsNow(): Partial<Record<string, string>> {
 function showFieldError(field: Field, message: string | undefined): void {
   const errorEl = document.getElementById(`${field}-error`);
   if (errorEl !== null) {
-    errorEl.textContent = message ?? '';
+    errorEl.textContent = message === undefined ? '' : t(message);
     errorEl.hidden = message === undefined;
   }
   const input = document.getElementById(field);
@@ -83,7 +84,7 @@ function showErrorSummary(errors: Partial<Record<string, string>>, message: stri
     const error = errors[field];
     return error === undefined
       ? []
-      : [h('li', {}, h('a', { href: `#${field}` }, `${FIELD_LABELS[field]}: ${error}`))];
+      : [h('li', {}, h('a', { href: `#${field}` }, `${t(FIELD_LABELS[field])}: ${t(error)}`))];
   });
   errorBox.replaceChildren(
     h('strong', {}, message),
@@ -99,7 +100,7 @@ async function submit(): Promise<void> {
   const errors = errorsNow();
   if (Object.keys(errors).length > 0) {
     showErrors(errors, false);
-    showErrorSummary(errors, 'Kontrollera de markerade fälten.');
+    showErrorSummary(errors, t('Kontrollera de markerade fälten.'));
     return;
   }
 
@@ -107,7 +108,7 @@ async function submit(): Promise<void> {
   errorBox.hidden = true;
   submitting = true;
   submitButton.disabled = true;
-  submitButton.textContent = 'Skickar ansökan …';
+  submitButton.textContent = t('Skickar ansökan …');
   try {
     await apiPost('/api/ambassador', formValues(), OkResponseSchema);
     form.hidden = true;
@@ -118,10 +119,10 @@ async function submit(): Promise<void> {
     showErrors(fieldErrors, false);
     showErrorSummary(
       fieldErrors,
-      error instanceof Error ? error.message : 'Något gick fel. Försök igen.',
+      error instanceof Error ? error.message : t('Något gick fel. Försök igen.'),
     );
     submitButton.disabled = false;
-    submitButton.textContent = 'Skicka ansökan';
+    submitButton.textContent = t('Skicka ansökan');
   } finally {
     submitting = false;
   }

@@ -85,7 +85,7 @@ Innan lansering: gå igenom [TESTLISTA.md](TESTLISTA.md).
 tryve.se/
 ├── index.html                 Startsida
 ├── bestall/index.html         Produkter (hit leder QR-koderna)
-├── produkt/index.html         Egen sida per produkt: /produkt/?id=produkt-1
+├── produkt/index.html         Egen sida per produkt: /produkt/?id=flare-tights
 ├── kassa/index.html           Beställningsformulär
 ├── order/index.html           Orderbekräftelse + Swish-betalning
 ├── bli-ambassador/index.html  Ansökan för ambassadörer
@@ -110,7 +110,7 @@ tryve.se/
 │       └── swish/             manual.ts = läge A, commerce.ts = läge B
 ├── supabase/
 │   ├── schema.sql             Tabeller, databasfunktioner och behörigheter
-│   └── seed.sql               Produkten (Produkt 1, 450 kr)
+│   └── seed.sql               Produkten (Flare tights, 450 kr)
 ├── scripts/hashPassword.ts    Skapar lösenordshash till adminkontot
 ├── netlify.toml               Netlify-inställningar (bygg, säkerhetsrubriker)
 ├── .env.example               Mall för miljövariabler
@@ -389,6 +389,14 @@ Alla ordrar märks med sin källa. Ordrar via sajten får `webb` och ordrar via 
 - Ansökningar raderas automatiskt efter `DATA_RETENTION_MONTHS` månader (standard 6) av den nattliga funktionen `dailyMaintenance`.
 - Det finns inget inloggat ambassadörskonto ännu, så formuläret frågar inte efter något lösenord. Valideringen finns i `src/shared/ambassadorInput.ts` och sidan i `src/client/pages/ambassador.ts`.
 
+## 13d. Språk (svenska och engelska)
+
+- Knappen **EN/SV** i sidhuvudet byter språk. Valet sparas i webbläsaren, och sidan laddas om på det nya språket.
+- Svenskan står i HTML-filerna och är grunden. Engelskan finns i `src/client/translations.ts`, där den svenska texten är nyckeln.
+- Ny text i HTML: lägg till `data-i18n` (texten), `data-i18n-attr="placeholder aria-label"` (attribut) eller `data-i18n-html="nyckel"` (stycke med länkar). Ny text i TypeScript: skriv `t('Svensk text')`.
+- Lägg sedan in den engelska texten i `translations.ts`. `pnpm test` larmar om någon översättning saknas.
+- Produktnamn och beskrivningar från databasen, mejlen och adminpanelen är bara på svenska.
+
 ## 13f. Synlighet på Google
 
 - `public/sitemap.xml` listar alla publika sidor, och `robots.txt` pekar på den. Lägg till sajten i Google Search Console och skicka in sitemapen efter driftsättningen.
@@ -407,7 +415,7 @@ Gå till `https://tryve.se/admin/`. Sidan länkas inte från sajten och indexera
 - **Användarnamn `admin`** + ert lösenord: riktiga ordrar.
 - **Användarnamn `demo`** + demolösenordet: **bara påhittad data** (skapas i `netlify/lib/demoData.ts`). Inga riktiga kunduppgifter kan visas, och ändringar sparas inte. Använd det på UF-mässor.
 
-**Ordrar:** varje order visar alla sina varor i kolumnen **Varor**, t.ex. "1 × Produkt 1, **M**". Sök på namn, e-post, ordernummer, adress eller produkt. Filtrera på status, vara (produkt + storlek) och källa. Klicka på en kolumnrubrik för att sortera. Ändra status direkt i rullistan. Om en order avbryts läggs alla dess varor tillbaka i lager.
+**Ordrar:** varje order visar alla sina varor i kolumnen **Varor**, t.ex. "1 × Flare tights, **M**". Sök på namn, e-post, ordernummer, adress eller produkt. Filtrera på status, vara (produkt + storlek) och källa. Klicka på en kolumnrubrik för att sortera. Ändra status direkt i rullistan. Om en order avbryts läggs alla dess varor tillbaka i lager.
 
 **Exportera CSV (Excel):** exporterar ordrarna som visas just nu, med de filter du valt. Filen har **en rad per vara**, med orderns uppgifter på varje rad, vilket gör den bra som packlista. Kolumnen *Ordertotal* finns med för bokföringen. Filen öppnas direkt i Excel med svenska tecken.
 
