@@ -30,7 +30,7 @@ export const EN: Readonly<Record<string, string>> = {
   '1 vara i varukorgen': '1 item in your cart',
   '{count} varor i varukorgen': '{count} items in your cart',
   'Betala enkelt med Swish. Leverans med PostNord.': 'Pay easily with Swish. Delivery by PostNord.',
-  'Tryve – byggt för rörelse': 'Tryve – built for movement',
+  'Tryve – by women, for women': 'Tryve – by women, for women',
   'Produkter – Tryve': 'Products – Tryve',
   'Produkt – Tryve': 'Product – Tryve',
   'Kassa – Tryve': 'Checkout – Tryve',
@@ -364,7 +364,7 @@ export const EN: Readonly<Record<string, string>> = {
  * Svenskan står i HTML-filen. Håll strukturen (rubriker, länkar) likadan här.
  */
 export const EN_HTML: Readonly<Record<string, string>> = {
-  'hem-rubrik': 'Built for movement.<br />Drawn with precision.',
+  'hem-rubrik': 'By women,<br />for women.',
   'produkter-intro':
     'Choose a product to order. Unsure about the size? See the <a href="/vanliga-fragor/#storleksguide">size guide</a>.',
   'kassa-valfritt':
@@ -381,7 +381,7 @@ export const EN_HTML: Readonly<Record<string, string>> = {
   'om-oss': `
         <header class="page-header">
           <p class="eyebrow">About us</p>
-          <h1>Built for movement.</h1>
+          <h1>By women, for women.</h1>
         </header>
         <div class="prose">
           <p>Tryve is a young enterprise (UF company) founded this year. Our design follows our logo: straight lines, plenty of space and a clear focus. Order on your phone and pay easily with Swish.</p>

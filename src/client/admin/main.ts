@@ -26,6 +26,29 @@ const loadError = byId('load-error', HTMLParagraphElement);
 let orders: Order[] = [];
 let posterReady = false;
 
+/**
+ * Lokal demo (`vite` utan Netlify): inloggningen och ordrarna kommer annars från
+ * Netlify Functions, som inte körs då. I utvecklingsläge visas i stället samma
+ * påhittade ordrar som demokontot har (netlify/lib/demoData.ts), och ändringar
+ * sparas bara i webbläsarens minne. I den riktiga sajten finns inte det här,
+ * eftersom Vite tar bort koden när import.meta.env.DEV är false.
+ */
+let localDemo = false;
+
+async function startLocalDemo(): Promise<void> {
+  const { demoOrders } = await import('../../../netlify/lib/demoData.ts');
+  localDemo = true;
+  orders = demoOrders();
+  showApp('demo');
+}
+
+function replaceLocal(order: Order): Order {
+  orders = orders.map((o) => (o.orderNumber === order.orderNumber ? order : o));
+  replaceOrder(order);
+  renderSummary(orders);
+  return order;
+}
+
 function showLogin(): void {
   appView.hidden = true;
   loginView.hidden = false;
@@ -34,6 +57,11 @@ function showLogin(): void {
 
 async function loadOrders(): Promise<void> {
   loadError.hidden = true;
+  if (localDemo) {
+    setOrders(orders);
+    renderSummary(orders);
+    return;
+  }
   try {
     const response = await apiGet('/api/admin/orders', AdminOrdersResponseSchema);
     orders = response.orders;
@@ -58,6 +86,10 @@ function showApp(role: Role): void {
 }
 
 async function changeStatus(order: Order, status: OrderStatus): Promise<void> {
+  if (localDemo) {
+    replaceLocal({ ...order, status });
+    return;
+  }
   const response = await apiPost(
     '/api/admin/orders/status',
     { orderNumber: order.orderNumber, status },
@@ -69,6 +101,10 @@ async function changeStatus(order: Order, status: OrderStatus): Promise<void> {
 }
 
 async function saveTracking(order: Order, trackingNumber: string): Promise<void> {
+  if (localDemo) {
+    replaceLocal({ ...order, trackingNumber: trackingNumber === '' ? null : trackingNumber });
+    return;
+  }
   const response = await apiPost(
     '/api/admin/orders/tracking',
     { orderNumber: order.orderNumber, trackingNumber },
@@ -80,6 +116,11 @@ async function saveTracking(order: Order, trackingNumber: string): Promise<void>
 
 /** Tar bort ordern och laddar om listan, eftersom senare ordrar får nya nummer. */
 async function removeOrder(order: Order): Promise<void> {
+  if (localDemo) {
+    orders = orders.filter((o) => o.orderNumber !== order.orderNumber);
+    await loadOrders();
+    return;
+  }
   await apiPost(
     '/api/admin/orders/delete',
     { orderNumber: order.orderNumber },
@@ -103,6 +144,11 @@ function selectTab(name: string): void {
 }
 
 async function login(): Promise<void> {
+  if (localDemo) {
+    loginForm.reset();
+    await startLocalDemo();
+    return;
+  }
   const data = new FormData(loginForm);
   const button = loginForm.querySelector('button');
   loginError.hidden = true;
@@ -150,7 +196,12 @@ async function init(): Promise<void> {
   try {
     const session = await apiGet('/api/admin/me', SessionResponseSchema);
     showApp(session.role);
-  } catch {
+  } catch (error) {
+    const loggedOut = error instanceof ApiError && error.status === 401;
+    if (import.meta.env.DEV && !loggedOut) {
+      await startLocalDemo();
+      return;
+    }
     showLogin();
   }
 }
