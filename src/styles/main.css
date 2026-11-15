@@ -664,7 +664,7 @@ main:focus {
 
 @media (min-width: 760px) {
   .product-grid {
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     gap: 20px;
   }
 }
@@ -695,12 +695,12 @@ main:focus {
   border: 0;
 }
 
-/* Produktfoton i 4:5 mot Krita, utan ram (designsystemet). Bilden fyller ytan,
-   och beskärningen utgår från övre delen, där plaggets midja och logga syns. */
+/* Produktfoton i en 4:5-ruta mot Krita, utan ram (designsystemet). Hela bilden
+   får plats (contain) och beskärs aldrig, och rutan blir aldrig högre än skärmen. */
 .gallery-main {
   aspect-ratio: 4 / 5;
-  object-fit: cover;
-  object-position: center 30%;
+  max-height: 80vh;
+  object-fit: contain;
   width: 100%;
   background: var(--soft);
 }
@@ -722,8 +722,8 @@ main:focus {
   flex: 0 0 100%;
   width: 100%;
   aspect-ratio: 4 / 5;
-  object-fit: cover;
-  object-position: center 30%;
+  max-height: 80vh;
+  object-fit: contain;
   background: var(--soft);
   user-select: none;
   -webkit-user-drag: none;
@@ -983,7 +983,7 @@ main:focus {
   background: var(--soft);
   aspect-ratio: 4 / 5;
   height: auto;
-  object-fit: cover;
+  object-fit: contain;
   object-position: center 30%;
 }
 
@@ -1517,7 +1517,7 @@ textarea:focus {
   background: var(--soft);
   aspect-ratio: 4 / 5;
   height: auto;
-  object-fit: cover;
+  object-fit: contain;
   object-position: center 30%;
 }
 
@@ -1625,6 +1625,22 @@ textarea:focus {
 
 /* ---------- Frågor & svar ---------- */
 
+/* Sektionsrubrikerna (Leverans, Betalning …) ser ut som etikettrubrikerna på
+   startsidan: Michroma, versaler och luftig spärrning. */
+.faq h2 {
+  margin: 48px 0 8px;
+  font-family: var(--font-label);
+  font-size: 0.875rem;
+  font-weight: 400;
+  letter-spacing: 0.32em;
+  line-height: 1.6;
+  text-transform: uppercase;
+}
+
+.faq h2:first-child {
+  margin-top: 0;
+}
+
 .faq details {
   border-bottom: 1px solid var(--line);
   padding: 16px 0;
@@ -1632,7 +1648,7 @@ textarea:focus {
 
 .faq summary {
   cursor: pointer;
-  font-weight: 600;
+  font-weight: 500;
   list-style: none;
   display: flex;
   justify-content: space-between;
