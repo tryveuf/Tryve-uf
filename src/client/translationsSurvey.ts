@@ -5,7 +5,10 @@
 export const EN_SURVEY: Readonly<Record<string, string>> = {
   'Marknadsanalys – Tryve': 'Market survey – Tryve',
   Marknadsanalys: 'Market survey',
-  'Hjälp oss att välja nästa färg': 'Help us choose the next colour',
+  'Hjälp oss välja nästa färg': 'Help us choose the next colour',
+  'Vinröd, brun eller grå? Svara på två snabba frågor om färg och storlek, så tar vi in det ni vill ha.':
+    'Burgundy, brown or grey? Answer two quick questions about colour and size, and we will stock what you want.',
+  'Välj din favorit': 'Choose your favourite',
   'Två snabba frågor om vilken färg och storlek du vill ha på dina flare tights. Det tar under en minut.':
     'Two quick questions about which colour and size you want for your flare tights. It takes less than a minute.',
   'Slå på JavaScript för att kunna svara.': 'Turn on JavaScript to be able to answer.',

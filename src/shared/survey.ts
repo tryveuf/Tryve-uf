@@ -68,7 +68,7 @@ export const SURVEY_QUESTIONS: readonly SurveyQuestion[] = [
       { value: 'svart', label: 'Svart', tint: 'original' },
       { value: 'vinrod', label: 'Vinröd', tint: '#6e1f2e' },
       { value: 'brun', label: 'Brun', tint: '#5c4033' },
-      { value: 'gra', label: 'Grå', tint: '#7a7a7f' },
+      { value: 'gra', label: 'Grå', tint: '#55575c' },
     ],
   },
   {
