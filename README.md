@@ -397,7 +397,7 @@ Alla ordrar märks med sin källa. Ordrar via sajten får `webb` och ordrar via 
 
 `/fargomrostning/` är en kort enkät (som ett Google-formulär) med två frågor: vilken färg kunden helst vill ha på flare tights (Svart, Vinröd, Brun eller Grå) och vilken storlek (S, M eller L). Sidan länkas från sidfoten.
 
-- **Bilderna:** Färgerna visas som bilder av tightsen. De är produktfotot som färgas om i webbläsaren (`src/client/recolor.ts`): bara de svarta pixlarna i plagget får den nya färgen, och skuggor och veck behålls. Det är en förhandsvisning, inte foton av riktiga plagg.
+- **Bilderna:** Färgerna visas som bilder av tightsen i `public/bilder/flare-tights/` (`svart.jpg`, `vinrod.jpg`, `brun.jpg`, `gra.jpg`). Svart, vinröd och grå kommer från en AI-genererad bild (ChatGPT) med samma pose, ljus och TRYVE-logga, uppdelad i tre. Brun är skapad ur den vinröda bilden genom att bara byta färgton och ljushet på tyget, efter leverantörens färg coffee, så ljus, skuggor och logga är identiska. Bilderna är förhandsvisningar, inte foton av riktiga plagg. Byt ut dem mot riktiga produktfoton när ni har dem, med samma filnamn.
 - **E-post krävs:** Utan e-post går det inte att skicka in, och varje e-post kan svara en gång. En IP-adress kan skicka högst 5 svar per timme.
 - **Var svaren hamnar:** Svaren sparas i tabellen `survey_responses` i Supabase. I admin finns fliken **Färgomröstning** med antal svar, populäraste färg, vanligaste storlek och en tabell per fråga. Knappen **Exportera svar (CSV)** ger alla svar i Excel.
 - **Lagring:** E-postadresserna töms automatiskt efter `DATA_RETENTION_MONTHS` (standard 6). Svaren sparas sedan anonymt för statistiken.

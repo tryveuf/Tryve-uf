@@ -5,7 +5,6 @@
 import { OkResponseSchema } from '../../shared/apiTypes.ts';
 import {
   SCALE_VALUES,
-  SURVEY_IMAGE,
   SURVEY_QUESTIONS,
   type SurveyOption,
   type SurveyQuestion,
@@ -14,7 +13,6 @@ import {
 import { ApiError, apiPost } from '../api.ts';
 import { byId, h } from '../dom.ts';
 import { t } from '../i18n.ts';
-import { recolorImage } from '../recolor.ts';
 
 const form = byId('survey-form', HTMLFormElement);
 const questionsRoot = byId('survey-questions', HTMLDivElement);
@@ -43,29 +41,15 @@ function choice(
   );
 }
 
-/**
- * Ett färgalternativ som bild: hela bilden går att klicka på. Bilden färgas om
- * i webbläsaren (se recolor.ts) och visas när den är klar.
- */
-function colorCard(name: string, option: SurveyOption & { tint: string }): HTMLLabelElement {
+/** Ett färgalternativ som bild: hela bilden går att klicka på. */
+function colorCard(name: string, option: SurveyOption & { image: string }): HTMLLabelElement {
   const img = h('img', {
+    src: option.image,
     alt: t('Flare tights i {color}', { color: t(option.label).toLowerCase() }),
-    width: 480,
-    height: 853,
+    width: 506,
+    height: 1024,
     decoding: 'async',
   });
-  if (option.tint === 'original') {
-    img.src = SURVEY_IMAGE;
-  } else {
-    recolorImage(SURVEY_IMAGE, option.tint)
-      .then((url) => {
-        img.src = url;
-      })
-      .catch(() => {
-        // Utan omfärgning visas bara färgnamnet.
-        img.hidden = true;
-      });
-  }
   return h(
     'label',
     { class: 'color-card' },
@@ -75,18 +59,18 @@ function colorCard(name: string, option: SurveyOption & { tint: string }): HTMLL
   );
 }
 
-function hasTint(option: SurveyOption): option is SurveyOption & { tint: string } {
-  return option.tint !== undefined;
+function hasImage(option: SurveyOption): option is SurveyOption & { image: string } {
+  return option.image !== undefined;
 }
 
 function questionBody(q: SurveyQuestion): HTMLElement {
   switch (q.type) {
     case 'single':
-      if (q.options.every(hasTint)) {
+      if (q.options.every(hasImage)) {
         return h(
           'div',
           { class: 'color-cards' },
-          ...q.options.filter(hasTint).map((o) => colorCard(q.id, o)),
+          ...q.options.filter(hasImage).map((o) => colorCard(q.id, o)),
         );
       }
       return h(

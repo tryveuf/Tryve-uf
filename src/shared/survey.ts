@@ -18,14 +18,11 @@ export type SurveyOption = {
   readonly value: string;
   readonly label: string;
   /**
-   * Färgfrågor: bildens svarta tights färgas om till den här färgen (hex), så
-   * att kunden ser alternativet. "original" visar bilden som den är.
+   * Färgfrågor: en bild på plagget i den här färgen. Har alla alternativ en bild
+   * visas frågan som klickbara bilder i stället för knappar.
    */
-  readonly tint?: string;
+  readonly image?: string;
 };
-
-/** Bilden som färgas om i färgfrågan. */
-export const SURVEY_IMAGE = '/bilder/flare-tights/svart-sida.jpg';
 
 export type SurveyQuestion =
   | {
@@ -65,10 +62,11 @@ export const SURVEY_QUESTIONS: readonly SurveyQuestion[] = [
     type: 'single',
     label: 'Vilken färg vill du helst ha på dina flare tights?',
     options: [
-      { value: 'svart', label: 'Svart', tint: 'original' },
-      { value: 'vinrod', label: 'Vinröd', tint: '#590d36' },
-      { value: 'brun', label: 'Brun', tint: '#43303e' },
-      { value: 'gra', label: 'Grå', tint: '#7d7987' },
+      // Bilderna är tagna med samma ljus, pose och logga (se README, Färgomröstning).
+      { value: 'svart', label: 'Svart', image: '/bilder/flare-tights/svart.jpg' },
+      { value: 'vinrod', label: 'Vinröd', image: '/bilder/flare-tights/vinrod.jpg' },
+      { value: 'brun', label: 'Brun', image: '/bilder/flare-tights/brun.jpg' },
+      { value: 'gra', label: 'Grå', image: '/bilder/flare-tights/gra.jpg' },
     ],
   },
   {
