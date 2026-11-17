@@ -5,6 +5,8 @@ coverage/
 .vitest/
 .claude/launch.json
 .demo-qr.svg
+# Förhandsvisning av mejl (pnpm run preview-emails)
+mejl-forhandsvisning/
 # Lokala hemligheter – får ALDRIG läggas på GitHub
 .env
 .env.*

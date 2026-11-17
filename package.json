@@ -11,7 +11,8 @@
     "check": "tsc --noEmit && oxlint --type-aware && oxfmt --check",
     "format": "oxfmt",
     "test": "vitest run",
-    "hash-password": "node scripts/hashPassword.ts"
+    "hash-password": "node scripts/hashPassword.ts",
+    "preview-emails": "node scripts/previewEmails.ts"
   },
   "dependencies": {
     "@fontsource-variable/inter": "5.3.0",

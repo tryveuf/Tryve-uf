@@ -313,10 +313,14 @@ Netlify skaffar ett gratis certifikat från Let's Encrypt automatiskt när DNS p
 4. `EMAIL_FROM` måste vara en adress på den verifierade domänen, t.ex. `Tryve <order@tryve.se>`. Den adressen behöver inte ha någon inkorg. Svarar en kund på ett mejl hamnar svaret hos `SHOP_EMAIL` (kontakt@tryve.se). En Gmail-adress kan **inte** vara avsändare via Resend, eftersom Resend bara skickar från domäner ni själva äger.
 
 Mejl som skickas:
-- **"Orderbekräftelse … – väntar på betalning"** direkt när ordern skapas, med sammanfattning, Swish-länk och knappen **Följ din order**. Det står inget tack än, eftersom kunden inte har betalat. Orderbekräftelsesidan visar stegen Steg 1–3: Beställning mottagen → Betalning bekräftad → Skickad med PostNord (eller Klar att hämta), med kollinumret som länk till PostNords spårning och uppdateras automatiskt när ni ändrar status i admin.
+- **"Orderbekräftelse … – väntar på betalning"** direkt när ordern skapas, med bild på varje plagg (storlek, antal och pris), sammanfattning, Swish-länk och knappen **Följ din order**. Är `SWISH_PAYEE` inte ifyllt står det i stället att Swish-betalningen öppnar snart, utan betalknapp. Det står inget tack än, eftersom kunden inte har betalat. Orderbekräftelsesidan visar stegen Steg 1–3: Beställning mottagen → Betalning bekräftad → Skickad med PostNord (eller Klar att hämta), med kollinumret som länk till PostNords spårning och uppdateras automatiskt när ni ändrar status i admin.
 - notis till `SHOP_EMAIL` om den nya ordern
 - **"Tack för din beställning"** när ordern blir **Betald**
-- **"På väg"** när ordern blir **Skickad** Texterna finns i `netlify/lib/emailTemplates.ts`.
+- **"På väg"** när ordern blir **Skickad**.
+
+Texterna finns i `netlify/lib/emailTemplates.ts`. Bilderna hämtas från produkterna i databasen och visas med sajtens adress (`SITE_URL`), så de syns först när sajten är publicerad.
+
+**Förhandsvisa mejlen utan att skicka:** kör `pnpm run preview-emails` och sedan `pnpm run dev:frontend`, och öppna http://localhost:5173/mejl-forhandsvisning/orderbekraftelse.html. Mappen läggs inte på GitHub.
 
 ---
 
