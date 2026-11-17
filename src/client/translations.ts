@@ -8,6 +8,8 @@
  * Produktnamn och beskrivningar kommer från databasen och översätts inte här.
  */
 
+import { EN_SURVEY } from './translationsSurvey.ts';
+
 export const EN: Readonly<Record<string, string>> = {
   // --- Sidhuvud, sidfot och sidtitlar ---
   'Hoppa till innehållet': 'Skip to content',
@@ -91,6 +93,8 @@ export const EN: Readonly<Record<string, string>> = {
   'Betala enkelt med Swish': 'Pay easily with Swish',
   'Leverans med PostNord': 'Delivery by PostNord',
   '14 dagars ångerrätt': '14-day right of withdrawal',
+  // Marknadsanalysen ligger i en egen fil för att hålla den här filen kort.
+  ...EN_SURVEY,
   'Om produkten': 'About the product',
   Sammanfattning: 'Summary',
   'Swish-betalningen öppnar snart. Vi mejlar dig när du kan betala, och din beställning är sparad så länge.':
@@ -499,6 +503,7 @@ export const EN_HTML: Readonly<Record<string, string>> = {
               <tr><td>Mobile number (optional)</td><td>To match your Swish payment with your order</td><td>Contract</td></tr>
               <tr><td>Comment (optional)</td><td>Anything you want to tell us about the order</td><td>Contract</td></tr>
               <tr><td>Ambassador application: name, email, city, Instagram account and message</td><td>To review your application and reply to you</td><td>Consent</td></tr>
+              <tr><td>Market survey: email and your answers (preferred colour and size)</td><td>To add up the answers and make sure each person only answers once</td><td>Consent</td></tr>
               <tr><td>Order number, product, amount and date</td><td>Bookkeeping</td><td>Legal obligation (Swedish Bookkeeping Act)</td></tr>
               <tr><td>Scrambled (hashed) IP address</td><td>Protection against spam and intrusion attempts</td><td>Legitimate interest</td></tr>
             </tbody>
@@ -511,6 +516,7 @@ export const EN_HTML: Readonly<Record<string, string>> = {
             <li>Name, address, email, mobile number and comment are deleted automatically <strong>6 months</strong> after the order has been shipped or cancelled.</li>
             <li>Order number, date, product and amount are kept for <strong>7 years</strong>, as required by the Swedish Bookkeeping Act.</li>
             <li>Ambassador applications are deleted automatically <strong>6 months</strong> after they were sent.</li>
+            <li>In the market survey, your email is deleted automatically after <strong>6 months</strong>. The answers are then kept without any link to you, for statistics only.</li>
             <li>Scrambled IP addresses are deleted after <strong>one day</strong>.</li>
           </ul>
 

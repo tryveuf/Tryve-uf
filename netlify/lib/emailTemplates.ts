@@ -24,7 +24,7 @@ export function escapeHtml(value: string): string {
 function layout(title: string, bodyHtml: string): string {
   return `<!doctype html><html lang="sv"><body style="margin:0;background:#ffffff;font-family:Inter,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#0a0a0a;">
 <div style="max-width:560px;margin:0 auto;padding:32px 20px;">
-<p style="margin:0 0 32px;padding:0 0 24px;border-bottom:1px solid #d9d9d6;text-align:center;"><img src="${escapeHtml(siteUrl())}/logo/tryve-mejl.png" alt="" width="39" height="32" style="vertical-align:middle;margin-right:12px;border:0;"><span style="vertical-align:middle;font-size:18px;font-weight:600;letter-spacing:0.36em;">TRYVE</span></p>
+<p style="margin:0 0 32px;padding:0 0 24px;border-bottom:1px solid #d9d9d6;text-align:center;"><img src="${escapeHtml(siteUrl())}/logo/tryve-text.png" alt="TRYVE" width="139" height="16" style="display:inline-block;border:0;"></p>
 <h1 style="font-size:22px;font-weight:600;letter-spacing:-0.02em;margin:0 0 16px;">${escapeHtml(title)}</h1>
 ${bodyHtml}
 <p style="margin:40px 0 0;font-size:13px;color:#6b6b6b;">Tryve · Frågor? Svara på det här mejlet.</p>

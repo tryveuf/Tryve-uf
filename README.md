@@ -389,6 +389,17 @@ Alla ordrar märks med sin källa. Ordrar via sajten får `webb` och ordrar via 
 - Ansökningar raderas automatiskt efter `DATA_RETENTION_MONTHS` månader (standard 6) av den nattliga funktionen `dailyMaintenance`.
 - Det finns inget inloggat ambassadörskonto ännu, så formuläret frågar inte efter något lösenord. Valideringen finns i `src/shared/ambassadorInput.ts` och sidan i `src/client/pages/ambassador.ts`.
 
+## 13e. Marknadsanalys
+
+`/marknadsanalys/` är en kort enkät (som ett Google-formulär) med två frågor: vilken färg kunden helst vill ha på flare tights (Svart, Vinröd, Brun eller Grå) och vilken storlek (S, M eller L). Sidan länkas från sidfoten.
+
+- **Bilderna:** Färgerna visas som bilder av tightsen. De är produktfotot som färgas om i webbläsaren (`src/client/recolor.ts`): bara de svarta pixlarna i plagget får den nya färgen, och skuggor och veck behålls. Det är en förhandsvisning, inte foton av riktiga plagg.
+- **E-post krävs:** Utan e-post går det inte att skicka in, och varje e-post kan svara en gång. En IP-adress kan skicka högst 5 svar per timme.
+- **Var svaren hamnar:** Svaren sparas i tabellen `survey_responses` i Supabase. I admin finns fliken **Marknadsanalys** med antal svar, populäraste färg, vanligaste storlek och en tabell per fråga. Knappen **Exportera svar (CSV)** ger alla svar i Excel.
+- **Lagring:** E-postadresserna töms automatiskt efter `DATA_RETENTION_MONTHS` (standard 6). Svaren sparas sedan anonymt för statistiken.
+- **Ändra frågorna:** Frågorna finns i `src/shared/survey.ts` och används av sidan, servern och admin. Lägg in den engelska texten i `src/client/translationsSurvey.ts`. Koden klarar även flerval, skala 1–5 och fritext.
+- **Lokal demo:** Utan Netlify låtsas sidan att svaret skickades, och admin visar påhittade svar.
+
 ## 13d. Språk (svenska och engelska)
 
 - Knappen **EN/SV** i sidhuvudet byter språk. Valet sparas i webbläsaren, och sidan laddas om på det nya språket.
@@ -431,7 +442,7 @@ Inloggningen gäller i 8 timmar. Efter 10 felaktiga försök från samma IP-adre
 - **Produktsidornas fakta och storleksguide:** finns i `src/client/productInfo.ts`, en post per produkt-id. Namn, pris, beskrivning, bilder och lager kommer från Supabase.
 - **Texter på sidorna:** redigera HTML-filerna (`index.html`, `om-oss/index.html` …). Allt markerat med `[…]` / gul bakgrund måste fyllas i före lansering.
 - **Design:** färger, typsnitt och mått finns överst i `src/styles/main.css` under `:root`. Stilen är svartvit och skarp: inga rundade hörn, inga skuggor, och Sand (`--sand`) är enda accentfärgen. Primärknappar har "T-snittet" (sneda hörn nertill, som loggans T). Typsnitten Inter och Michroma ligger i projektet via npm-paketen `@fontsource-variable/inter` och `@fontsource/michroma`, så inget hämtas från Google.
-- **Logotyp:** filerna ligger i `public/logo/`. `tryve-t.png` är T-märket (sidhuvud, sidfot, affisch), `tryve-stor.png` är hela loggan med TRYVE (startsidan, 404, admin), `tryve-mejl.png` används i e-posten, och `favicon.png` / `apple-touch-icon.png` är ikonerna i webbläsaren och på hemskärmen.
+- **Logotyp:** filerna ligger i `public/logo/`. `tryve-stor.png` är hela loggan med det stora T:et och TRYVE, och visas bara stort (startsidan, 404 och admininloggningen). `tryve-text.png` är ordbilden TRYVE ur loggan och används i sidhuvud, sidfot, admin, e-post och QR-affischer, så att typsnittet alltid är loggans. `favicon.png` och `apple-touch-icon.png` är ikonerna i webbläsaren och på hemskärmen.
 - **GDPR-rensning:** sker automatiskt varje natt (`netlify/functions/dailyMaintenance.ts`). Kunduppgifter anonymiseras `DATA_RETENTION_MONTHS` månader efter att ordern skickats eller avbrutits. Ordernummer, produkt och belopp sparas för bokföringen. Vill en kund bli raderad tidigare: ändra uppgifterna i Supabase → Table Editor → `orders`.
 - **Uppdatera beroenden** (ungefär en gång i månaden): kör `pnpm outdated`, sedan `pnpm update --latest`, därefter `pnpm run check` och `pnpm test`. Läs ändringarna innan du pushar.
 - **Säkerhetskopior:** Supabase gratisnivå har begränsade backuper. Exportera ordrarna som CSV från adminpanelen med jämna mellanrum, och efter säsongen.

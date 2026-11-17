@@ -33,7 +33,7 @@ Anpassning till detta projekt:
 - Design: svartvit och minimalistisk enligt Tryves designsystem (canvas: https://claude.ai/artifact/EYB1rPjSKYCwKzwzACW6Mx).
   Tokens ligger i `src/styles/main.css` `:root`. Radie 0, inga skuggor, Sand bara som yta, T-snitt (clip-path) på
   primärknappar och etiketter. Typsnitt: Inter och Michroma, självhostade via @fontsource (CSP tillåter bara 'self').
-- Logotyp: Tryves T-märke i `public/logo/` (`tryve-t.png`, `tryve-stor.png`, `tryve-mejl.png`, ikoner).
+- Logotyp: i `public/logo/`. `tryve-stor.png` är hela loggan (stora T:et med TRYVE) och visas bara stort, på startsidan och vid admininloggningen. Överallt annars (sidhuvud, sidfot, admin, mejl, affisch) används ordbilden `tryve-text.png`, aldrig TRYVE skrivet i ett typsnitt och aldrig T:et ensamt.
   Namnet visas som "Tryve"/"TRYVE" (utan UF), centrerat i sidhuvudet. "Tryve UF" används bara som juridiskt
   företagsnamn i köpvillkor och integritetspolicy. Domänen är tryve.se och GitHub-repot är tryveuf/Tryve-uf.
 - Produkter: en produkt, `flare-tights` ("Flare tights", 450 kr, storlek XS–XL, bild i `public/bilder/flare-tights/`) i `supabase/seed.sql`. Inga paket,

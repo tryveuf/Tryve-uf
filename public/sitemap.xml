@@ -4,6 +4,7 @@
   <url><loc>https://tryve.se/bestall/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://tryve.se/produkt/?id=flare-tights</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://tryve.se/bli-ambassador/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://tryve.se/marknadsanalys/</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
   <url><loc>https://tryve.se/om-oss/</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
   <url><loc>https://tryve.se/vanliga-fragor/</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
   <url><loc>https://tryve.se/kopvillkor/</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>

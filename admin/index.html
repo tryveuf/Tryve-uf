@@ -36,7 +36,7 @@
       <section id="app-view" hidden>
         <header class="admin-header">
           <div class="container admin-header-inner">
-            <p class="logo"><img class="logo-mark" src="/logo/tryve-t.png" alt="" width="266" height="220" /><span>TRYVE</span> <span id="role-badge" class="role-badge"></span></p>
+            <p class="logo"><img class="logo-mark" src="/logo/tryve-text.png" alt="TRYVE" width="478" height="55" /> <span id="role-badge" class="role-badge"></span></p>
             <div class="admin-actions">
               <a class="button button-small button-secondary" href="/">Till butiken</a>
               <button id="refresh" class="button button-small button-secondary" type="button">Uppdatera</button>
@@ -47,6 +47,7 @@
             <div class="tabs" role="tablist" aria-label="Adminpanel">
               <button role="tab" type="button" data-tab="orders" aria-selected="true" aria-controls="panel-orders">Ordrar</button>
               <button role="tab" type="button" data-tab="summary" aria-selected="false" aria-controls="panel-summary" tabindex="-1">Sammanställning</button>
+              <button role="tab" type="button" data-tab="survey" aria-selected="false" aria-controls="panel-survey" tabindex="-1">Marknadsanalys</button>
               <button role="tab" type="button" data-tab="qr" aria-selected="false" aria-controls="panel-qr" tabindex="-1">QR-koder</button>
             </div>
           </div>
@@ -98,6 +99,18 @@
           <!-- Sammanställning -->
           <section id="panel-summary" role="tabpanel" aria-label="Sammanställning" hidden>
             <div id="summary-root"></div>
+          </section>
+
+          <!-- Marknadsanalys -->
+          <section id="panel-survey" role="tabpanel" aria-label="Marknadsanalys" hidden>
+            <div class="toolbar">
+              <p class="muted small">Svar från <a href="/marknadsanalys/" target="_blank" rel="noopener">tryve.se/marknadsanalys</a>. Andelen räknas mot dem som svarat på frågan.</p>
+              <div class="toolbar-actions">
+                <button id="survey-csv" class="button button-small button-secondary" type="button">Exportera svar (CSV)</button>
+              </div>
+            </div>
+            <p id="survey-error" class="notice notice-error" role="alert" hidden></p>
+            <div id="survey-root"><p class="muted">Laddar svar …</p></div>
           </section>
 
           <!-- QR-koder -->

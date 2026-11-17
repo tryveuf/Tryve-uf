@@ -22,7 +22,7 @@ export type PosterOptions = {
   title: string;
   subtitle: string;
   format: PageFormat;
-  /** T-märket (/logo/tryve-t.png). Null tills bilden laddats. */
+  /** Ordbilden TRYVE (/logo/tryve-text.png). Null tills bilden laddats. */
   logo: HTMLImageElement | null;
 };
 
@@ -70,14 +70,18 @@ export function drawPoster(canvas: HTMLCanvasElement, options: PosterOptions): v
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
 
-  // Logotyp (T-märket) och namnet som text under
-  const markHeight = width * 0.12;
-  if (options.logo !== null && options.logo.naturalHeight > 0) {
-    const markWidth = (options.logo.naturalWidth / options.logo.naturalHeight) * markHeight;
+  // Logotypen: ordbilden TRYVE, 40 % av bredden. Utan bild skrivs namnet som text.
+  const markWidth = width * 0.4;
+  const markHeight =
+    options.logo !== null && options.logo.naturalWidth > 0
+      ? (options.logo.naturalHeight / options.logo.naturalWidth) * markWidth
+      : width * 0.05;
+  if (options.logo !== null && options.logo.naturalWidth > 0) {
     ctx.drawImage(options.logo, (width - markWidth) / 2, margin * 0.6, markWidth, markHeight);
+  } else {
+    ctx.font = `700 ${String(Math.round(width * 0.04))}px ${FONT}`;
+    ctx.fillText('TRYVE', width / 2, margin * 0.6 + markHeight);
   }
-  ctx.font = `700 ${String(Math.round(width * 0.04))}px ${FONT}`;
-  ctx.fillText('TRYVE', width / 2, margin * 0.6 + markHeight + width * 0.06);
 
   // Rubrik
   const titleSize = Math.round(width * 0.075);

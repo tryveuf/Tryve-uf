@@ -6,6 +6,7 @@
 import type { Order, OrderItem } from '../../src/shared/apiTypes.ts';
 import { SHIPPING_FEE_SEK } from '../../src/shared/delivery.ts';
 import type { OrderStatus } from '../../src/shared/orderStatus.ts';
+import { SURVEY_QUESTIONS, type SurveyResponse } from '../../src/shared/survey.ts';
 
 const FIRST_NAMES = [
   'Alva',
@@ -114,4 +115,57 @@ export function demoOrders(count = 48): Order[] {
     });
   }
   return orders.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+/**
+ * Påhittade svar på marknadsanalysen för demokontot. Svaren slumpas med frö, så
+ * att statistiken blir likadan varje gång, och vissa alternativ är vanligare än
+ * andra så att diagrammen ser rimliga ut.
+ */
+const DEMO_TEXTS = [
+  'Fickor som håller mobilen när jag springer.',
+  'Tights som inte blir genomskinliga när man böjer sig.',
+  'Fler färger än svart.',
+  'Hög midja som inte rullar ner.',
+  'Längre benlängd för långa personer.',
+];
+
+export function demoSurveyResponses(count = 64): SurveyResponse[] {
+  const random = seededRandom(1117);
+  /** Väljer ett alternativ där de första är vanligast. */
+  const weighted = <T>(items: readonly T[]): T => {
+    const index = Math.min(items.length - 1, Math.floor(random() ** 1.6 * items.length));
+    const item = items[index];
+    if (item === undefined) throw new Error('Tom lista');
+    return item;
+  };
+  const start = Date.UTC(2026, 9, 20); // 20 oktober
+  const responses: SurveyResponse[] = [];
+  for (let i = 0; i < count; i++) {
+    const answers: Record<string, string | string[]> = {};
+    for (const q of SURVEY_QUESTIONS) {
+      const values: readonly string[] =
+        q.type === 'scale'
+          ? ['4', '5', '3', '2', '1']
+          : q.type === 'text'
+            ? []
+            : q.options.map((o) => o.value);
+      if (q.type === 'text') {
+        answers[q.id] = random() < 0.3 ? pick(DEMO_TEXTS, random) : '';
+      } else if (q.type === 'multi') {
+        const picked = new Set<string>();
+        const wanted = 1 + Math.floor(random() * q.max);
+        while (picked.size < wanted) picked.add(weighted(values));
+        answers[q.id] = [...picked];
+      } else {
+        answers[q.id] = weighted(values);
+      }
+    }
+    responses.push({
+      createdAt: new Date(start + i * 9 * 60 * 60 * 1000).toISOString(),
+      email: `svar${String(i + 1)}@example.com`,
+      answers,
+    });
+  }
+  return responses.reverse();
 }

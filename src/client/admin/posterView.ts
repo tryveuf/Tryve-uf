@@ -20,7 +20,7 @@ function loadLogo(): void {
     logo = image;
     redraw();
   });
-  image.src = '/logo/tryve-t.png';
+  image.src = '/logo/tryve-text.png';
 }
 
 function selectedFormat(): PageFormat {

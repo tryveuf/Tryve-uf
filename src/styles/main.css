@@ -180,18 +180,18 @@ p {
   padding-right: 6px;
 }
 
+/* Logotypen är ordbilden TRYVE ur Tryves logga (public/logo/tryve-text.png),
+   inte text, så att typsnittet blir exakt som i loggan. */
 .logo {
   grid-area: logo;
   justify-self: center;
-  font-family: var(--font-label);
-  font-weight: 400;
-  font-size: 1rem;
-  /* Lika mycket luft efter sista bokstaven som mellan dem, så att ordet blir exakt centrerat. */
-  letter-spacing: 0.36em;
-  padding-left: 0.36em;
-  text-transform: uppercase;
-  text-decoration: none;
-  color: var(--text);
+  display: block;
+  line-height: 0;
+}
+
+.logo img {
+  width: auto;
+  height: 15px;
 }
 
 /* Ikonknappar: 44 × 44 px tryckyta, tunna linjeikoner i textfärgen. */
@@ -285,8 +285,8 @@ p {
     min-height: 72px;
   }
 
-  .logo {
-    font-size: 1.25rem;
+  .logo img {
+    height: 18px;
   }
 
   .menu-toggle {
@@ -1514,6 +1514,156 @@ textarea:focus {
   accent-color: var(--text);
 }
 
+/* ---------- Marknadsanalys ---------- */
+
+/* En fråga per block, med tunn linje emellan som i resten av sajten. */
+.survey-questions {
+  display: grid;
+}
+
+/* .form .survey-question vinner över .form fieldset (som tar bort ram och luft). */
+.form .survey-question {
+  display: block;
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 0;
+  padding: 24px 0;
+}
+
+/* Legend flyttas in i rutan (float), annars ritas den ovanpå ramlinjen. */
+.survey-question legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 12px;
+  padding: 0;
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+
+.survey-number {
+  font-family: var(--font-label);
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+}
+
+.survey-question > :not(legend) {
+  clear: both;
+}
+
+.survey-question > .hint {
+  margin-bottom: 12px;
+}
+
+.survey-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Svarsalternativen är samma knappar som storleksvalet, men med plats för text. */
+.survey-option {
+  flex-direction: row;
+  min-width: 0;
+  text-align: center;
+}
+
+/* Max antal val nått: de andra alternativen är gråa, men inte överstrukna. */
+.survey-option[data-disabled='true'] {
+  text-decoration: none;
+}
+
+.survey-scale-options .survey-option {
+  flex: 1;
+  min-width: 48px;
+}
+
+.survey-scale-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+}
+
+/* Färgfrågan: en bild per färg i ett rutnät. Hela kortet är klickbart. */
+.color-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (min-width: 640px) {
+  .color-cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.color-card {
+  position: relative;
+  display: grid;
+  border: 1px solid var(--line-strong);
+  cursor: pointer;
+  font-weight: 550;
+  transition: border-color 0.15s ease;
+}
+
+/* Radioknappen ligger osynlig över hela kortet, så tangentbord och skärmläsare fungerar. */
+.color-card input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.color-card-image {
+  display: block;
+  aspect-ratio: 9 / 16;
+  background: var(--soft);
+  overflow: hidden;
+}
+
+.color-card-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.color-card-name {
+  padding: 10px 12px;
+  text-align: center;
+  border-top: 1px solid var(--line);
+}
+
+.color-card:hover {
+  border-color: var(--text);
+}
+
+.color-card:has(input:focus-visible) {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+/* Vald färg: svart ram och svart namnrad, som valda storleksknappar. */
+.color-card:has(input:checked) {
+  border-color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--text);
+}
+
+.color-card:has(input:checked) .color-card-name {
+  background: var(--text);
+  color: var(--bg);
+  border-top-color: var(--text);
+}
+
+.survey-question[aria-invalid='true'] .color-card {
+  border-color: var(--error);
+}
+
+.survey-question[aria-invalid='true'] .survey-option {
+  border-color: var(--error);
+}
+
 /* Honeypot: dolt för människor, men inte med display:none (det ser robotar). */
 .hp-field {
   position: absolute;
@@ -1915,12 +2065,6 @@ textarea:focus {
 }
 
 /* ---------- Bli ambassadör ---------- */
-
-.ambassador-mark {
-  width: auto;
-  height: 72px;
-  margin: 0 auto 24px;
-}
 
 /* Fält med ett fast tecken framför, t.ex. @ före Instagramnamnet. */
 .input-prefix {

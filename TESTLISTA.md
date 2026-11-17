@@ -91,6 +91,15 @@ Gå igenom hela listan på den publicerade sajten (eller en deploy preview) **b�
 - [ ] En korrekt ansökan visar "Tack för din ansökan!", hamnar i Supabase → `ambassador_applications`, och ger kvitto till den sökande och notis till `SHOP_EMAIL`.
 - [ ] Samma e-post igen samma dygn ger "Vi har redan fått din ansökan".
 
+## Marknadsanalys
+
+- [ ] `/marknadsanalys/` nås från sidfoten och visar två frågor: färg (fyra bilder) och storlek (S, M, L).
+- [ ] Bilderna visar tightsen i svart, vinrött, brunt och grått, och bara byxorna har bytt färg. Ett klick på en bild väljer färgen (svart namnrad).
+- [ ] Skicka utan svar, e-post eller godkännande ger fel vid varje fråga och en sammanfattning högst upp.
+- [ ] Ett korrekt svar visar "Tack för dina svar!" och hamnar i Supabase → `survey_responses`. Samma e-post igen ger "Du har redan svarat".
+- [ ] Admin → **Marknadsanalys** visar antal svar, populäraste färg, vanligaste storlek och en tabell per fråga. **Exportera svar (CSV)** öppnas i Excel.
+- [ ] Sidan fungerar på engelska (EN).
+
 ## Swish läge A
 
 - [ ] **Utan Swish-nummer** (`SWISH_PAYEE` tomt): betalsidan visar "Swish-betalningen öppnar snart" och knappen går inte att trycka på. Bekräftelsemejlet skickas utan Swish-nummer.

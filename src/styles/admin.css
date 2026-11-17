@@ -285,6 +285,18 @@
   margin-top: 6px;
 }
 
+/* Marknadsanalys: fritextsvaren som en lista med tunna linjer. */
+.survey-texts ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.survey-texts li {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
 /* QR-affischer */
 
 .poster-layout {
@@ -500,7 +512,7 @@ code {
   color: #fff;
 }
 
-/* T-märket bredvid TRYVE i adminpanelens sidhuvud */
+/* Ordbilden TRYVE i adminpanelens sidhuvud */
 .admin-header .logo {
   display: inline-flex;
   align-items: center;
@@ -509,5 +521,5 @@ code {
 
 .logo-mark {
   width: auto;
-  height: 26px;
+  height: 16px;
 }
