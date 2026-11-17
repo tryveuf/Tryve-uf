@@ -29,6 +29,12 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
+/**
+ * Typisk ljusstyrka (0–255) för det svarta tyget i produktfotot. Uppmätt: det
+ * mesta av tyget ligger mellan 13 och 28, med mitten runt 19.
+ */
+const FABRIC_MID = 19;
+
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
@@ -199,10 +205,12 @@ export async function recolorImage(src: string, hex: string, maxWidth = 480): Pr
     // Bara pixlar som hör till själva plagget (inte skor eller skuggor på golvet).
     const weight = darkness * neutral * (mask[p] ?? 0);
     if (weight === 0) continue;
-    // Tygets ljusstyrka (0 = helt svart). Ljusa veck blir ljusare i den nya färgen.
-    const light = clamp(max / 110, 0, 1);
-    // Ljusa färger (som grå) får mindre kontrast, annars syns brus i tyget som fläckar.
-    const shade = targetIsLight ? 0.78 + light * 0.45 : 0.55 + light * 0.9;
+    // Skuggor och veck: samma variation i ljus som i det svarta tyget, men räknat
+    // från tygets mellanton (FABRIC_MID). Mellantonen får exakt den valda färgen,
+    // annars blir byxorna mörkare och gråare än färgen. Ljusa färger (som grå) får
+    // mindre variation, annars syns brus i tyget som fläckar.
+    const slope = targetIsLight ? 0.45 / 110 : 0.9 / 110;
+    const shade = clamp(1 + (max - FABRIC_MID) * slope, 0, 2);
     const nr = clamp(tr * shade, 0, 255);
     const ng = clamp(tg * shade, 0, 255);
     const nb = clamp(tb * shade, 0, 255);

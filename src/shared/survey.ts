@@ -66,9 +66,9 @@ export const SURVEY_QUESTIONS: readonly SurveyQuestion[] = [
     label: 'Vilken färg vill du helst ha på dina flare tights?',
     options: [
       { value: 'svart', label: 'Svart', tint: 'original' },
-      { value: 'vinrod', label: 'Vinröd', tint: '#741a3d' },
-      { value: 'brun', label: 'Brun', tint: '#5a3f4c' },
-      { value: 'gra', label: 'Grå', tint: '#736b6f' },
+      { value: 'vinrod', label: 'Vinröd', tint: '#590d36' },
+      { value: 'brun', label: 'Brun', tint: '#43303e' },
+      { value: 'gra', label: 'Grå', tint: '#7d7987' },
     ],
   },
   {
