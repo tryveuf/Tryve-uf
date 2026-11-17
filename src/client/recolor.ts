@@ -35,6 +35,79 @@ function loadImage(src: string): Promise<HTMLImageElement> {
  */
 const FABRIC_MID = 19;
 
+/**
+ * Hur starkt kroppens form och vecken skuggar den nya färgen. 1 betyder samma
+ * förhållande mellan ljus och skugga som i det svarta originalet (dubbelt så ljust
+ * där = dubbelt så ljus färg). Skuggorna räknas från en lätt uppmjukad bild av
+ * tyget (se garmentShading), så att bruset i fotot inte följer med. Annars ser
+ * tyget fläckigt ut, som sammet, i stället för slätt stretchigt träningstyg.
+ */
+const SHADOW_STRENGTH = 0.8;
+
+/** Uppmjukar en kanal (box blur i två riktningar) med löpande summor, så det går fort. */
+function boxBlur(
+  values: Float32Array,
+  width: number,
+  height: number,
+  radius: number,
+): Float32Array {
+  const tmp = new Float32Array(values.length);
+  const out = new Float32Array(values.length);
+  for (let y = 0; y < height; y++) {
+    let sum = 0;
+    for (let x = -radius; x <= radius; x++) sum += values[y * width + clamp(x, 0, width - 1)] ?? 0;
+    for (let x = 0; x < width; x++) {
+      tmp[y * width + x] = sum / (radius * 2 + 1);
+      sum +=
+        (values[y * width + clamp(x + radius + 1, 0, width - 1)] ?? 0) -
+        (values[y * width + clamp(x - radius, 0, width - 1)] ?? 0);
+    }
+  }
+  for (let x = 0; x < width; x++) {
+    let sum = 0;
+    for (let y = -radius; y <= radius; y++) sum += tmp[clamp(y, 0, height - 1) * width + x] ?? 0;
+    for (let y = 0; y < height; y++) {
+      out[y * width + x] = sum / (radius * 2 + 1);
+      sum +=
+        (tmp[clamp(y + radius + 1, 0, height - 1) * width + x] ?? 0) -
+        (tmp[clamp(y - radius, 0, height - 1) * width + x] ?? 0);
+    }
+  }
+  return out;
+}
+
+/**
+ * Tygets ljusstyrka i stort (form och veck), utan fint brus. Bara plaggets egna
+ * pixlar räknas, så den ljusa bakgrunden inte gör kanterna ljusa.
+ */
+function garmentShading(
+  data: Uint8ClampedArray,
+  mask: Float32Array,
+  width: number,
+  height: number,
+): Float32Array {
+  const total = width * height;
+  const weighted = new Float32Array(total);
+  const weights = new Float32Array(total);
+  for (let p = 0; p < total; p++) {
+    const max = Math.max(data[p * 4] ?? 0, data[p * 4 + 1] ?? 0, data[p * 4 + 2] ?? 0);
+    // Bara riktigt tyg räknas. Kantpixlar som blandats med bakgrunden är ljusa och
+    // skulle annars göra kanterna ljusa.
+    const w = (mask[p] ?? 0) > 0.5 && max < 75 ? 1 : 0;
+    weights[p] = w;
+    weighted[p] = w * max;
+  }
+  const radius = Math.max(2, Math.round(width / 80));
+  const sum = boxBlur(weighted, width, height, radius);
+  const count = boxBlur(weights, width, height, radius);
+  const out = new Float32Array(total);
+  for (let p = 0; p < total; p++) {
+    const c = count[p] ?? 0;
+    out[p] = c > 0.01 ? (sum[p] ?? 0) / c : FABRIC_MID;
+  }
+  return out;
+}
+
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
@@ -190,6 +263,27 @@ export async function recolorImage(src: string, hex: string, maxWidth = 480): Pr
   const [tr, tg, tb] = hexToRgb(hex);
   const targetIsLight = Math.max(tr, tg, tb) > 110;
   const mask = garmentMask(data, width, height);
+  const shading = garmentShading(data, mask, width, height);
+  // Tygets mellanton i just den här bilden (medianen av det uppmjukade ljuset).
+  // Den får exakt den valda färgen, så att färgen stämmer totalt sett.
+  const histogram = new Uint32Array(256);
+  let counted = 0;
+  for (let p = 0; p < width * height; p++) {
+    const max = Math.max(data[p * 4] ?? 0, data[p * 4 + 1] ?? 0, data[p * 4 + 2] ?? 0);
+    if ((mask[p] ?? 0) > 0.5 && max < 75) {
+      const bin = clamp(Math.round(shading[p] ?? 0), 0, 255);
+      histogram[bin] = (histogram[bin] ?? 0) + 1;
+      counted++;
+    }
+  }
+  let mid = FABRIC_MID;
+  for (let value = 0, seen = 0; value < 256; value++) {
+    seen += histogram[value] ?? 0;
+    if (seen >= counted / 2) {
+      mid = Math.max(1, value);
+      break;
+    }
+  }
   for (let p = 0; p < width * height; p++) {
     const i = p * 4;
     const r = data[i] ?? 0;
@@ -205,12 +299,13 @@ export async function recolorImage(src: string, hex: string, maxWidth = 480): Pr
     // Bara pixlar som hör till själva plagget (inte skor eller skuggor på golvet).
     const weight = darkness * neutral * (mask[p] ?? 0);
     if (weight === 0) continue;
-    // Skuggor och veck: samma variation i ljus som i det svarta tyget, men räknat
-    // från tygets mellanton (FABRIC_MID). Mellantonen får exakt den valda färgen,
-    // annars blir byxorna mörkare och gråare än färgen. Ljusa färger (som grå) får
-    // mindre variation, annars syns brus i tyget som fläckar.
-    const slope = targetIsLight ? 0.45 / 110 : 0.9 / 110;
-    const shade = clamp(1 + (max - FABRIC_MID) * slope, 0, 2);
+    // Skuggor och ljus från kroppens form och vecken (uppmjukat, utan brus).
+    // Tygets mellanton (mid) får exakt den valda färgen, skuggor blir mörkare och
+    // partier i ljuset ljusare. Ljusa färger (som grå) tål inte lika mycket ljus,
+    // då blir högdagrarna vita.
+    const light = shading[p] ?? mid;
+    const strength = targetIsLight ? SHADOW_STRENGTH * 0.6 : SHADOW_STRENGTH;
+    const shade = clamp((light / mid) ** strength, 0.3, targetIsLight ? 1.3 : 1.9);
     const nr = clamp(tr * shade, 0, 255);
     const ng = clamp(tg * shade, 0, 255);
     const nb = clamp(tb * shade, 0, 255);
