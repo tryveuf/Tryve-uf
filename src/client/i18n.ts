@@ -72,7 +72,7 @@ export function t(swedish: string, values: Readonly<Record<string, string | numb
 /** Översätter all uppmärkt statisk text på sidan. Körs bara på engelska. */
 export function translatePage(root: ParentNode = document): void {
   if (lang !== 'en') return;
-  document.documentElement.lang = 'en';
+  document.documentElement.lang = 'en-US';
 
   for (const element of root.querySelectorAll<HTMLElement>('[data-i18n]')) {
     const key = normalizeKey(element.textContent);

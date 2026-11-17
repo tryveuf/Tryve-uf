@@ -1,4 +1,4 @@
-/** Startsidan: visar utvalda produkter och nyheten om marknadsanalysen. */
+/** Startsidan: visar utvalda produkter och nyheten om färgomröstningen. */
 import { SURVEY_IMAGE, SURVEY_QUESTIONS } from '../../shared/survey.ts';
 import { byId, h } from '../dom.ts';
 import { t } from '../i18n.ts';
@@ -11,10 +11,10 @@ void renderProductGrid(byId('featured', HTMLDivElement), (product) => product.fe
 
 /**
  * Nyheten "Hjälp oss välja nästa färg": små bilder av tightsen i färgerna från
- * marknadsanalysen. Bilderna färgas om i webbläsaren (se recolor.ts).
+ * färgomröstningen. Bilderna färgas om i webbläsaren (se recolor.ts).
  */
 function renderNewsColors(): void {
-  const target = byId('news-colors', HTMLAnchorElement);
+  const target = byId('news-colors', HTMLDivElement);
   const colorQuestion = SURVEY_QUESTIONS.find((q) => q.id === 'color');
   if (colorQuestion?.type !== 'single') return;
   target.replaceChildren(
@@ -31,11 +31,21 @@ function renderNewsColors(): void {
             img.hidden = true;
           });
       }
+      // Varje färg är en knapp (länk) till enkäten med färgen redan vald.
       return h(
-        'span',
-        { class: 'news-color' },
+        'a',
+        {
+          class: 'news-color',
+          href: `/fargomrostning/?farg=${encodeURIComponent(option.value)}`,
+          'aria-label': t('Rösta på {color}', { color: t(option.label) }),
+        },
         h('span', { class: 'news-color-image' }, img),
-        h('span', { class: 'news-color-name' }, t(option.label)),
+        h(
+          'span',
+          { class: 'news-color-name' },
+          h('span', {}, t(option.label)),
+          h('span', { class: 'news-color-arrow', 'aria-hidden': 'true' }, '→'),
+        ),
       );
     }),
   );

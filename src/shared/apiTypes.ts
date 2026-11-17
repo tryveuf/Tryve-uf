@@ -139,7 +139,7 @@ export const AdminOrdersResponseSchema = v.object({
 });
 export type AdminOrdersResponse = v.InferOutput<typeof AdminOrdersResponseSchema>;
 
-/** Ett svar på marknadsanalysen, som admin får det. E-posten är null när den rensats. */
+/** Ett röster i färgomröstningen, som admin får det. E-posten är null när den rensats. */
 export const SurveyResponseSchema = v.object({
   createdAt: v.string(),
   email: v.nullable(v.string()),

@@ -91,14 +91,14 @@ Gå igenom hela listan på den publicerade sajten (eller en deploy preview) **b�
 - [ ] En korrekt ansökan visar "Tack för din ansökan!", hamnar i Supabase → `ambassador_applications`, och ger kvitto till den sökande och notis till `SHOP_EMAIL`.
 - [ ] Samma e-post igen samma dygn ger "Vi har redan fått din ansökan".
 
-## Marknadsanalys
+## Färgomröstning
 
-- [ ] `/marknadsanalys/` nås från nyheten "Hjälp oss välja nästa färg" på startsidan och från sidfoten, och visar två frågor: färg (fyra bilder) och storlek (S, M, L).
+- [ ] `/fargomrostning/` nås från nyheten "Hjälp oss välja nästa färg" på startsidan och från sidfoten, och visar två frågor: färg (fyra bilder) och storlek (S, M, L).
 - [ ] På dator zoomar färgbilden in lite och ramen blir svart när muspekaren är över den, både i enkäten och i nyheten på startsidan. Den grå syns tydligt mot bakgrunden.
 - [ ] Bilderna visar tightsen i svart, vinrött, brunt och grått, och bara byxorna har bytt färg. Ett klick på en bild väljer färgen (svart namnrad).
 - [ ] Skicka utan svar, e-post eller godkännande ger fel vid varje fråga och en sammanfattning högst upp.
 - [ ] Ett korrekt svar visar "Tack för dina svar!" och hamnar i Supabase → `survey_responses`. Samma e-post igen ger "Du har redan svarat".
-- [ ] Admin → **Marknadsanalys** visar antal svar, populäraste färg, vanligaste storlek och en tabell per fråga. **Exportera svar (CSV)** öppnas i Excel.
+- [ ] Admin → **Färgomröstning** visar antal svar, populäraste färg, vanligaste storlek och en tabell per fråga. **Exportera svar (CSV)** öppnas i Excel.
 - [ ] Sidan fungerar på engelska (EN).
 
 ## Swish läge A

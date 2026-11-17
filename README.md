@@ -389,13 +389,13 @@ Alla ordrar märks med sin källa. Ordrar via sajten får `webb` och ordrar via 
 - Ansökningar raderas automatiskt efter `DATA_RETENTION_MONTHS` månader (standard 6) av den nattliga funktionen `dailyMaintenance`.
 - Det finns inget inloggat ambassadörskonto ännu, så formuläret frågar inte efter något lösenord. Valideringen finns i `src/shared/ambassadorInput.ts` och sidan i `src/client/pages/ambassador.ts`.
 
-## 13e. Marknadsanalys
+## 13e. Färgomröstning
 
-`/marknadsanalys/` är en kort enkät (som ett Google-formulär) med två frågor: vilken färg kunden helst vill ha på flare tights (Svart, Vinröd, Brun eller Grå) och vilken storlek (S, M eller L). Sidan länkas från sidfoten.
+`/fargomrostning/` är en kort enkät (som ett Google-formulär) med två frågor: vilken färg kunden helst vill ha på flare tights (Svart, Vinröd, Brun eller Grå) och vilken storlek (S, M eller L). Sidan länkas från sidfoten.
 
 - **Bilderna:** Färgerna visas som bilder av tightsen. De är produktfotot som färgas om i webbläsaren (`src/client/recolor.ts`): bara de svarta pixlarna i plagget får den nya färgen, och skuggor och veck behålls. Det är en förhandsvisning, inte foton av riktiga plagg.
 - **E-post krävs:** Utan e-post går det inte att skicka in, och varje e-post kan svara en gång. En IP-adress kan skicka högst 5 svar per timme.
-- **Var svaren hamnar:** Svaren sparas i tabellen `survey_responses` i Supabase. I admin finns fliken **Marknadsanalys** med antal svar, populäraste färg, vanligaste storlek och en tabell per fråga. Knappen **Exportera svar (CSV)** ger alla svar i Excel.
+- **Var svaren hamnar:** Svaren sparas i tabellen `survey_responses` i Supabase. I admin finns fliken **Färgomröstning** med antal svar, populäraste färg, vanligaste storlek och en tabell per fråga. Knappen **Exportera svar (CSV)** ger alla svar i Excel.
 - **Lagring:** E-postadresserna töms automatiskt efter `DATA_RETENTION_MONTHS` (standard 6). Svaren sparas sedan anonymt för statistiken.
 - **Ändra frågorna:** Frågorna finns i `src/shared/survey.ts` och används av sidan, servern och admin. Lägg in den engelska texten i `src/client/translationsSurvey.ts`. Koden klarar även flerval, skala 1–5 och fritext.
 - **Lokal demo:** Utan Netlify låtsas sidan att svaret skickades, och admin visar påhittade svar.
@@ -404,6 +404,7 @@ Alla ordrar märks med sin källa. Ordrar via sajten får `webb` och ordrar via 
 
 - Knappen **EN/SV** i sidhuvudet byter språk. Valet sparas i webbläsaren, och sidan laddas om på det nya språket.
 - Svenskan står i HTML-filerna och är grunden. Engelskan finns i `src/client/translations.ts`, där den svenska texten är nyckeln.
+- Engelskan är **amerikansk** (color, favorite, gray, canceled, package, cell phone). Skriv nya översättningar på samma sätt.
 - Ny text i HTML: lägg till `data-i18n` (texten), `data-i18n-attr="placeholder aria-label"` (attribut) eller `data-i18n-html="nyckel"` (stycke med länkar). Ny text i TypeScript: skriv `t('Svensk text')`.
 - Lägg sedan in den engelska texten i `translations.ts`. `pnpm test` larmar om någon översättning saknas.
 - Produktnamn och beskrivningar från databasen, mejlen och adminpanelen är bara på svenska.

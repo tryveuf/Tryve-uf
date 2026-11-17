@@ -40,7 +40,7 @@ Anpassning till detta projekt:
   klassbeställningar, kampanjer eller skolhämtning. Alla ordrar skickas hem med PostNord (49 kr).
 - Bli ambassadör: `/bli-ambassador/` sparar ansökningar i `ambassador_applications` via `/api/ambassador`.
   Inget ambassadörskonto eller lösenord finns ännu.
-- Språk: svenska (standard) och engelska via knappen EN/SV. Svenskan i HTML är nyckeln, engelskan ligger i
+- Språk: svenska (standard) och amerikansk engelska (color, favorite, gray, canceled, package) via knappen EN/SV. Svenskan i HTML är nyckeln, engelskan ligger i
   `src/client/translations.ts`. Ny text märks med data-i18n/data-i18n-attr/data-i18n-html eller t('…'), och
   translations.test.ts larmar om en översättning saknas.
 - Varukorg: flera varor per order (`order_items`) och en Swish-betalning per order. Varukorgen sparas i localStorage.

@@ -147,7 +147,7 @@ create table if not exists ambassador_applications (
 create index if not exists ambassador_applications_created_idx
   on ambassador_applications (created_at desc);
 
--- Svar på marknadsanalysen (/marknadsanalys/). Svaren ligger som JSON, en kod
+-- Svar på färgomröstningen (/fargomrostning/). Svaren ligger som JSON, en kod
 -- per fråga (frågorna finns i src/shared/survey.ts). E-posten krävs för att
 -- svara men töms efter DATA_RETENTION_MONTHS, medan svaren sparas för statistiken.
 create table if not exists survey_responses (
@@ -635,7 +635,7 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------
--- Marknadsanalysen: spara ett svar (en gång per e-post) och lista alla svar.
+-- Färgomröstningen: spara ett svar (en gång per e-post) och lista alla svar.
 -- ---------------------------------------------------------------------
 create or replace function create_survey_response(p_email text, p_answers jsonb) returns void
 language plpgsql

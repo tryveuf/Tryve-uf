@@ -1,5 +1,5 @@
 /**
- * Marknadsanalysen (/marknadsanalys/). Frågorna byggs från SURVEY_QUESTIONS i
+ * Färgomröstningen (/fargomrostning/). Frågorna byggs från SURVEY_QUESTIONS i
  * src/shared/survey.ts, så sidan, servern och adminfliken använder samma frågor.
  */
 import { OkResponseSchema } from '../../shared/apiTypes.ts';
@@ -290,6 +290,15 @@ function onFieldEvent(event: Event): void {
 }
 
 questionsRoot.replaceChildren(...SURVEY_QUESTIONS.map(questionFieldset));
+
+// Kom kunden från en färg på startsidan (?farg=vinrod) är den färgen redan vald.
+const preselected = new URLSearchParams(window.location.search).get('farg');
+if (preselected !== null) {
+  const radio = [...form.querySelectorAll<HTMLInputElement>('input[name="color"]')].find(
+    (input) => input.value === preselected,
+  );
+  if (radio !== undefined) radio.checked = true;
+}
 form.addEventListener('focusout', onFieldEvent);
 form.addEventListener('change', onFieldEvent);
 form.addEventListener('submit', (event) => {

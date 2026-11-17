@@ -1,5 +1,5 @@
 /**
- * GET /api/admin/survey – alla svar på marknadsanalysen (kräver inloggning).
+ * GET /api/admin/survey – alla röster i färgomröstningen (kräver inloggning).
  * Demokontot får påhittade svar. Statistiken räknas ut i adminpanelen.
  */
 import type { Config } from '@netlify/functions';

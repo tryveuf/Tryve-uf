@@ -1514,7 +1514,7 @@ textarea:focus {
   accent-color: var(--text);
 }
 
-/* ---------- Marknadsanalys ---------- */
+/* ---------- Färgomröstning ---------- */
 
 /* En fråga per block, med tunn linje emellan som i resten av sajten. */
 .survey-questions {
@@ -2093,7 +2093,7 @@ textarea:focus {
   margin-bottom: 8px;
 }
 
-/* ---------- Nyhet på startsidan: marknadsanalysen ---------- */
+/* ---------- Nyhet på startsidan: färgomröstningen ---------- */
 
 .news-inner {
   display: grid;
@@ -2120,10 +2120,19 @@ textarea:focus {
   text-decoration: none;
 }
 
+/* Varje färg är en knapp: hela kortet går att klicka på och leder till enkäten. */
 .news-color {
   display: grid;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
+  color: var(--text);
+  text-decoration: none;
+  cursor: pointer;
   transition: border-color 0.2s ease;
+}
+
+.news-color:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
 }
 
 .news-color-image {
@@ -2140,14 +2149,27 @@ textarea:focus {
   transition: transform 0.4s cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
+/* Namnraden ser ut som en knapp: namn och pil, och blir svart vid hover. */
 .news-color-name {
-  padding: 6px 4px;
-  border-top: 1px solid var(--line);
-  font-size: 0.8rem;
-  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 6px;
+  border-top: 1px solid var(--line-strong);
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
 }
 
-/* Samma hovereffekt som i marknadsanalysen. */
+.news-color-arrow {
+  transition: transform 0.2s ease;
+}
+
+/* Samma hovereffekt som i färgomröstningen. */
 @media (hover: hover) {
   .news-color:hover {
     border-color: var(--text);
@@ -2155,6 +2177,15 @@ textarea:focus {
 
   .news-color:hover .news-color-image img {
     transform: scale(1.06);
+  }
+
+  .news-color:hover .news-color-name {
+    background: var(--text);
+    color: var(--bg);
+  }
+
+  .news-color:hover .news-color-arrow {
+    transform: translateX(3px);
   }
 }
 

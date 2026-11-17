@@ -1,5 +1,5 @@
 /**
- * Marknadsanalysen (/marknadsanalys/): frågorna, valideringen och statistiken.
+ * Färgomröstningen (/fargomrostning/): frågorna, valideringen och statistiken.
  * Just nu två frågor: önskad färg och storlek.
  *
  * Allt om frågorna finns här, på ett ställe. Koden klarar fler frågetyper än de

@@ -110,7 +110,7 @@ describe('översättningar', () => {
     expect(missing).toEqual([]);
   });
 
-  it('marknadsanalysens frågor och svarsalternativ har engelska', () => {
+  it('färgomröstningens frågor och svarsalternativ har engelska', () => {
     const texts = SURVEY_QUESTIONS.flatMap((q): string[] => {
       if (q.type === 'scale') return [q.label, q.low, q.high];
       if (q.type === 'text') return [q.label];

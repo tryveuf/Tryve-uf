@@ -118,7 +118,7 @@ export function demoOrders(count = 48): Order[] {
 }
 
 /**
- * Påhittade svar på marknadsanalysen för demokontot. Svaren slumpas med frö, så
+ * Påhittade röster i färgomröstningen för demokontot. Svaren slumpas med frö, så
  * att statistiken blir likadan varje gång, och vissa alternativ är vanligare än
  * andra så att diagrammen ser rimliga ut.
  */

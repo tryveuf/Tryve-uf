@@ -93,7 +93,7 @@ export const EN: Readonly<Record<string, string>> = {
   'Betala enkelt med Swish': 'Pay easily with Swish',
   'Leverans med PostNord': 'Delivery by PostNord',
   '14 dagars ångerrätt': '14-day right of withdrawal',
-  // Marknadsanalysen ligger i en egen fil för att hålla den här filen kort.
+  // Färgomröstningen ligger i en egen fil för att hålla den här filen kort.
   ...EN_SURVEY,
   'Om produkten': 'About the product',
   Sammanfattning: 'Summary',
@@ -111,7 +111,7 @@ export const EN: Readonly<Record<string, string>> = {
   'Leverans med PostNord inom 1–3 arbetsdagar. Frakt {fee} kr.':
     'Delivery by PostNord within 1–3 business days. Shipping {fee} SEK.',
   '14 dagars ångerrätt från att du fått paketet.':
-    '14-day right of withdrawal from when you receive the parcel.',
+    '14-day right of withdrawal from when you receive the package.',
   'Läs köpvillkoren': 'Read the terms of purchase',
   'Hittades inte': 'Not found',
   'Produkten hittades inte': 'Product not found',
@@ -156,7 +156,7 @@ export const EN: Readonly<Record<string, string>> = {
   Varukorg: 'Cart',
   Namn: 'Name',
   'E-post': 'Email',
-  Mobilnummer: 'Mobile number',
+  Mobilnummer: 'Cell phone number',
   Kommentar: 'Comment',
   Godkännande: 'Consent',
   'Okänd produkt': 'Unknown product',
@@ -219,13 +219,13 @@ export const EN: Readonly<Record<string, string>> = {
   'Betalning bekräftad': 'Payment confirmed',
   'Vi packar din beställning.': 'We are packing your order.',
   'Skickad med PostNord': 'Shipped with PostNord',
-  'Följ paketet med kollinumret.': 'Follow the parcel with the tracking number.',
+  'Följ paketet med kollinumret.': 'Follow the package with the tracking number.',
   'Kollinummer (PostNord):': 'Tracking number (PostNord):',
-  'Spåra paketet hos PostNord': 'Track the parcel at PostNord',
+  'Spåra paketet hos PostNord': 'Track the package at PostNord',
   'Sidan uppdateras automatiskt när statusen ändras. Du kan också öppna den igen via länken i ditt bekräftelsemejl.':
     'The page updates automatically when the status changes. You can also open it again from the link in your confirmation email.',
   'Slutför din beställning': 'Complete your order',
-  'Beställningen är avbruten': 'The order has been cancelled',
+  'Beställningen är avbruten': 'The order has been canceled',
   'Tack för din beställning!': 'Thank you for your order!',
   'Vi har mejlat dig en länk till den här sidan, så att du kan betala senare om du vill.':
     'We have emailed you a link to this page, so you can pay later if you like.',
@@ -243,13 +243,13 @@ export const EN: Readonly<Record<string, string>> = {
   'Din beställning är levererad. Tack för att du handlar hos Tryve!':
     'Your order has been delivered. Thank you for shopping with Tryve!',
   'Beställningen är avbruten. Kontakta oss om du har frågor.':
-    'The order has been cancelled. Contact us if you have any questions.',
+    'The order has been canceled. Contact us if you have any questions.',
   'Väntar på betalning': 'Awaiting payment',
   Betald: 'Paid',
   Packad: 'Packed',
   Skickad: 'Shipped',
   Levererad: 'Delivered',
-  Avbruten: 'Cancelled',
+  Avbruten: 'Canceled',
 
   // --- Bli ambassadör ---
   'Bli ambassadör och en del av vår familj': 'Become an ambassador and part of our family',
@@ -290,7 +290,7 @@ export const EN: Readonly<Record<string, string>> = {
   'E-postadressen ser inte rätt ut. Kontrollera att den har formen namn@exempel.se.':
     'The email address does not look right. Check that it looks like name@example.com.',
   'Ange ett svenskt mobilnummer, t.ex. 070-123 45 67, eller lämna fältet tomt.':
-    'Enter a Swedish mobile number, e.g. 070-123 45 67, or leave the field empty.',
+    'Enter a Swedish cell phone number, e.g. 070-123 45 67, or leave the field empty.',
   'Fyll i gatuadress.': 'Please enter your street address.',
   'Adressen får vara högst 120 tecken.': 'The address can be at most 120 characters.',
   'Adressen ser för kort ut.': 'The address looks too short.',
@@ -341,7 +341,7 @@ export const EN: Readonly<Record<string, string>> = {
   'Vi hittar inte beställningen. Kontrollera länken i ditt bekräftelsemejl.':
     'We cannot find the order. Check the link in your confirmation email.',
   'Den här beställningen är redan betald eller avbruten.':
-    'This order has already been paid or cancelled.',
+    'This order has already been paid or canceled.',
 
   // --- 404 ---
   'Sidan finns inte': 'Page not found',
@@ -358,7 +358,7 @@ export const EN_HTML: Readonly<Record<string, string>> = {
     'Choose a product to order. Unsure about the size? See the <a href="/vanliga-fragor/#storleksguide">size guide</a>.',
   'kassa-valfritt':
     'You do not need to fill in fields marked <span class="optional">(optional)</span>. Everything else is required.',
-  'kassa-mobil': 'Mobile number for Swish <span class="optional">(optional)</span>',
+  'kassa-mobil': 'Cell phone number for Swish <span class="optional">(optional)</span>',
   'kassa-kommentar': 'Other comments <span class="optional">(optional)</span>',
   'kassa-villkor':
     'I accept the <a href="/kopvillkor/" target="_blank" rel="noopener">terms of purchase</a> and that my data is processed according to the <a href="/integritetspolicy/" target="_blank" rel="noopener">privacy policy</a>.',
@@ -417,7 +417,7 @@ export const EN_HTML: Readonly<Record<string, string>> = {
           </details>
           <details>
             <summary>Can I pay for someone else?</summary>
-            <div><p>Yes! Fill in the name and address of the person who should receive the parcel.</p></div>
+            <div><p>Yes! Fill in the name and address of the person who should receive the package.</p></div>
           </details>
 
           <h2 id="storleksguide">Sizes</h2>
@@ -458,7 +458,7 @@ export const EN_HTML: Readonly<Record<string, string>> = {
           <p>All prices are in Swedish kronor (SEK). Tryve UF is not registered for VAT, so no VAT is added. All orders are shipped to your home with PostNord, and a shipping fee of 49 SEK is added and shown at checkout before you order. The price that applies is the one shown when you place your order.</p>
 
           <h2>4. Payment</h2>
-          <p>Payment is made with Swish when you order. Items are not reserved until the payment is registered, so if an item runs out before then, we will contact you. The order is delivered only once the payment is registered. If the order is not paid within 7 days, it is cancelled automatically.</p>
+          <p>Payment is made with Swish when you order. Items are not reserved until the payment is registered, so if an item runs out before then, we will contact you. The order is delivered only once the payment is registered. If the order is not paid within 7 days, it is canceled automatically.</p>
 
           <h2>5. Delivery</h2>
           <p>We ship the order within 1–3 business days after the payment is registered. If the delivery is delayed, we will let you know. If the delivery is more than 30 days late, you have the right to cancel the purchase and get your money back.</p>
@@ -468,9 +468,9 @@ export const EN_HTML: Readonly<Record<string, string>> = {
           <ul>
             <li>Send the item back no later than 14 days after notifying us. You pay for the return shipping.</li>
             <li>We refund the full amount, including the original shipping, no later than 14 days after receiving your notice. We may wait with the refund until we have received the item back.</li>
-            <li>You may examine the item as you would in a shop. If the item has been used more than that, we may deduct the loss in value.</li>
+            <li>You may examine the item as you would in a store. If the item has been used more than that, we may deduct the loss in value.</li>
           </ul>
-          <p><strong>Exception:</strong> The right of withdrawal does not apply to items made to your specifications or clearly personalised, for example garments with your name printed or embroidered. It is clearly stated on the product if the exception applies.</p>
+          <p><strong>Exception:</strong> The right of withdrawal does not apply to items made to your specifications or clearly personalized, for example garments with your name printed or embroidered. It is clearly stated on the product if the exception applies.</p>
 
           <h2>7. Complaints</h2>
           <p>If the item is faulty you have the right to make a complaint under the Swedish Consumer Sales Act, for up to three years after receiving the item. Contact us within a reasonable time after discovering the fault. Contacting us within two months always counts as a reasonable time. We pay for the return of an approved complaint and offer repair, a new item, a price reduction or your money back.</p>
@@ -500,10 +500,10 @@ export const EN_HTML: Readonly<Record<string, string>> = {
             <tbody>
               <tr><td>Name and delivery address</td><td>To ship your order</td><td>Contract</td></tr>
               <tr><td>Email address</td><td>Order confirmation and updates about payment and delivery</td><td>Contract</td></tr>
-              <tr><td>Mobile number (optional)</td><td>To match your Swish payment with your order</td><td>Contract</td></tr>
+              <tr><td>Cell phone number (optional)</td><td>To match your Swish payment with your order</td><td>Contract</td></tr>
               <tr><td>Comment (optional)</td><td>Anything you want to tell us about the order</td><td>Contract</td></tr>
               <tr><td>Ambassador application: name, email, city, Instagram account and message</td><td>To review your application and reply to you</td><td>Consent</td></tr>
-              <tr><td>Market survey: email and your answers (preferred colour and size)</td><td>To add up the answers and make sure each person only answers once</td><td>Consent</td></tr>
+              <tr><td>Color vote: email and your answers (preferred color and size)</td><td>To add up the answers and make sure each person only answers once</td><td>Consent</td></tr>
               <tr><td>Order number, product, amount and date</td><td>Bookkeeping</td><td>Legal obligation (Swedish Bookkeeping Act)</td></tr>
               <tr><td>Scrambled (hashed) IP address</td><td>Protection against spam and intrusion attempts</td><td>Legitimate interest</td></tr>
             </tbody>
@@ -513,10 +513,10 @@ export const EN_HTML: Readonly<Record<string, string>> = {
 
           <h2>How long we keep the data</h2>
           <ul>
-            <li>Name, address, email, mobile number and comment are deleted automatically <strong>6 months</strong> after the order has been shipped or cancelled.</li>
+            <li>Name, address, email, cell phone number and comment are deleted automatically <strong>6 months</strong> after the order has been shipped or canceled.</li>
             <li>Order number, date, product and amount are kept for <strong>7 years</strong>, as required by the Swedish Bookkeeping Act.</li>
             <li>Ambassador applications are deleted automatically <strong>6 months</strong> after they were sent.</li>
-            <li>In the market survey, your email is deleted automatically after <strong>6 months</strong>. The answers are then kept without any link to you, for statistics only.</li>
+            <li>In the color vote, your email is deleted automatically after <strong>6 months</strong>. The answers are then kept without any link to you, for statistics only.</li>
             <li>Scrambled IP addresses are deleted after <strong>one day</strong>.</li>
           </ul>
 
@@ -527,7 +527,7 @@ export const EN_HTML: Readonly<Record<string, string>> = {
             <li><strong>Supabase</strong> – database where orders are stored, on servers in the EU (Stockholm).</li>
             <li><strong>Resend</strong> – sends email. May process data in the USA under the Data Privacy Framework and standard contractual clauses.</li>
             <li><strong>Swish / your bank</strong> – handles the payment. The bank is itself responsible for its processing.</li>
-            <li><strong>The carrier</strong> (e.g. PostNord) – receives your name and delivery address to deliver the parcel.</li>
+            <li><strong>The carrier</strong> (e.g. PostNord) – receives your name and delivery address to deliver the package.</li>
           </ul>
 
           <h2>Cookies and storage in the browser</h2>

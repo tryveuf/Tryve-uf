@@ -1,5 +1,5 @@
 /**
- * Fliken "Marknadsanalys": samlad statistik över svaren från /marknadsanalys/.
+ * Fliken "Färgomröstning": samlad statistik över svaren från /fargomrostning/.
  * Svaren hämtas från /api/admin/survey och räknas ihop med summarizeSurvey
  * (src/shared/survey.ts), samma kod som har frågorna.
  */
@@ -116,7 +116,7 @@ function render(): void {
       topStat(s.questions, 'size', 'Vanligaste storlek'),
     ),
     s.total === 0
-      ? h('p', { class: 'notice' }, 'Inga svar än. Dela länken tryve.se/marknadsanalys.')
+      ? h('p', { class: 'notice' }, 'Inga svar än. Dela länken tryve.se/fargomrostning.')
       : h(
           'div',
           { class: 'summary-grid' },
@@ -148,7 +148,7 @@ function exportCsv(): void {
   const date = new Date().toISOString().slice(0, 10);
   downloadBlob(
     new Blob([toCsv([header, ...rows])], { type: 'text/csv;charset=utf-8' }),
-    `tryve-marknadsanalys-${date}.csv`,
+    `tryve-fargomrostning-${date}.csv`,
   );
 }
 

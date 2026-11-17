@@ -1,4 +1,4 @@
-/** POST /api/survey – tar emot ett svar på marknadsanalysen (/marknadsanalys/). */
+/** POST /api/survey – tar emot ett röster i färgomröstningen (/fargomrostning/). */
 import type { Config } from '@netlify/functions';
 
 import { validateSurveyInput } from '../../src/shared/survey.ts';
@@ -37,7 +37,7 @@ export default handle(async (req, context) => {
     });
   } catch (error) {
     if (error instanceof DbError && error.code === 'ALREADY_ANSWERED') {
-      throw new HttpError(409, 'Du har redan svarat på marknadsanalysen. Tack för din hjälp!');
+      throw new HttpError(409, 'Du har redan röstat. Tack för din hjälp!');
     }
     throw error;
   }

@@ -1,6 +1,6 @@
 /**
  * Färgar om de svarta tightsen i en produktbild till en annan färg, direkt i
- * webbläsaren. Används i marknadsanalysen så att kunden ser hur färgerna skulle
+ * webbläsaren. Används i färgomröstningen så att kunden ser hur färgerna skulle
  * se ut. Det är en digital förhandsvisning, inte ett foto av ett riktigt plagg.
  *
  * Hur det fungerar: bilden ritas på en canvas och varje pixel kontrolleras.

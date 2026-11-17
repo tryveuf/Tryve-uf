@@ -139,7 +139,7 @@ function selectTab(name: string): void {
     const panel = document.getElementById(`panel-${tab.dataset['tab'] ?? ''}`);
     if (panel !== null) panel.hidden = !selected;
   }
-  // Svaren på marknadsanalysen hämtas första gången fliken öppnas.
+  // Svaren på färgomröstningen hämtas första gången fliken öppnas.
   if (name === 'survey' && !surveyLoaded) {
     surveyLoaded = true;
     void loadSurvey();
