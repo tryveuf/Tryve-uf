@@ -1618,7 +1618,7 @@ textarea:focus {
 
 .color-card-image {
   display: block;
-  aspect-ratio: 9 / 16;
+  aspect-ratio: 506 / 1024; /* samma som bilderna, så inget beskärs */
   background: var(--soft);
   overflow: hidden;
 }
@@ -2137,7 +2137,7 @@ textarea:focus {
 
 .news-color-image {
   display: block;
-  aspect-ratio: 9 / 16;
+  aspect-ratio: 506 / 1024; /* samma som bilderna, så inget beskärs */
   overflow: hidden;
   background: var(--soft);
 }
