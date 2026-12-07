@@ -397,7 +397,7 @@ export const EN_HTML: Readonly<Record<string, string>> = {
             Instagram: <a href="https://www.instagram.com/tryveuf/" target="_blank" rel="noopener">@tryveuf</a><br />
             TikTok: <a href="https://www.tiktok.com/@tryveuf" target="_blank" rel="noopener">@tryveuf</a><br />
             Company type: UF company within Junior Achievement Sweden (Ung Företagsamhet)<br />
-            Address: Tryve UF, [fill in address]
+            Address: Tryve UF, Onsala kyrkväg 3, Onsala, Sweden
           </p>
           <p class="muted">We normally reply within 24 hours on weekdays.</p>
         </div>`,
@@ -465,7 +465,7 @@ export const EN_HTML: Readonly<Record<string, string>> = {
         <div class="prose">
 
           <h2>1. Seller</h2>
-          <p>Tryve UF, a young enterprise (UF company) within Junior Achievement Sweden (Ung Företagsamhet). Address: [fill in address]. Email: <a href="mailto:tryve.uf@gmail.com">tryve.uf@gmail.com</a>.</p>
+          <p>Tryve UF, a young enterprise (UF company) within Junior Achievement Sweden (Ung Företagsamhet). Address: Onsala kyrkväg 3, Onsala, Sweden. Email: <a href="mailto:tryve.uf@gmail.com">tryve.uf@gmail.com</a>.</p>
 
           <h2>2. Ordering and agreement</h2>
           <p>You can order if you are at least 18 years old, or if you are younger and have your guardian's consent. The agreement is made when you have received our order confirmation by email. We reserve the right to decline or cancel an order in case of obvious errors, for example incorrect prices or suspected fraud. If you have paid, you will then get your money back.</p>
@@ -507,7 +507,7 @@ export const EN_HTML: Readonly<Record<string, string>> = {
           <p>We only collect the data needed to deliver your order. Here we explain what data that is, why we need it, how long we keep it and what rights you have under the General Data Protection Regulation (GDPR).</p>
 
           <h2>Data controller</h2>
-          <p>Tryve UF, a young enterprise (UF company) within Junior Achievement Sweden (Ung Företagsamhet), [fill in address]. Contact: <a href="mailto:tryve.uf@gmail.com">tryve.uf@gmail.com</a>.</p>
+          <p>Tryve UF, a young enterprise (UF company) within Junior Achievement Sweden (Ung Företagsamhet), Onsala kyrkväg 3, Onsala, Sweden. Contact: <a href="mailto:tryve.uf@gmail.com">tryve.uf@gmail.com</a>.</p>
 
           <h2>What data we collect and why</h2>
           <div class="table-wrap">
