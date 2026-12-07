@@ -247,7 +247,7 @@ Lägg in dem i Netlify: **Site configuration → Environment variables → Add a
 | `SWISH_PAYEE` | Ert Swish-nummer, 10 siffror. Tomt = Swish avstängt: kunden kan beställa men betalknappen är inaktiv | Nej |
 | `RESEND_API_KEY` | Resend → API Keys | **Ja** |
 | `EMAIL_FROM` | `Tryve <order@tryve.se>` | Nej |
-| `SHOP_EMAIL` | `kontakt@tryve.se` – hit kommer notiser om nya ordrar och kundernas svar | Nej |
+| `SHOP_EMAIL` | `tryve.uf@gmail.com` – hit kommer notiser om nya ordrar och kundernas svar | Nej |
 | `DATA_RETENTION_MONTHS` | `6` | Nej |
 | `VITE_SITE_URL` | `https://tryve.se` (QR-affischernas adress) | Nej |
 | `SWISH_CERT_PEM`, `SWISH_KEY_PEM`, `SWISH_KEY_PASSPHRASE`, `SWISH_CA_PEM`, `SWISH_API_BASE` | Bara läge B, se avsnitt 12 | **Ja** |
@@ -310,7 +310,7 @@ Netlify skaffar ett gratis certifikat från Let's Encrypt automatiskt när DNS p
 1. Skapa konto på <https://resend.com> → **Domains → Add domain → `tryve.se`** (region EU).
 2. Resend visar några DNS-poster (TXT för SPF/DKIM, ev. MX för en underdomän). Lägg in dem där er DNS ligger: hos Loopia (alternativ 1) eller i Netlify DNS (alternativ 2). Det skyddar mot att mejlen hamnar i skräpposten.
 3. När domänen är **Verified**: **API Keys → Create API Key** (behörighet *Sending access*) → lägg in som `RESEND_API_KEY` i Netlify.
-4. `EMAIL_FROM` måste vara en adress på den verifierade domänen, t.ex. `Tryve <order@tryve.se>`. Den adressen behöver inte ha någon inkorg. Svarar en kund på ett mejl hamnar svaret hos `SHOP_EMAIL` (kontakt@tryve.se). En Gmail-adress kan **inte** vara avsändare via Resend, eftersom Resend bara skickar från domäner ni själva äger.
+4. `EMAIL_FROM` måste vara en adress på den verifierade domänen, t.ex. `Tryve <order@tryve.se>`. Den adressen behöver inte ha någon inkorg. Svarar en kund på ett mejl hamnar svaret hos `SHOP_EMAIL` (tryve.uf@gmail.com). En Gmail-adress kan **inte** vara avsändare via Resend, eftersom Resend bara skickar från domäner ni själva äger.
 
 Mejl som skickas:
 - **"Orderbekräftelse … – väntar på betalning"** direkt när ordern skapas, med bild på varje plagg (storlek, antal och pris), sammanfattning, Swish-länk och knappen **Följ din order**. Är `SWISH_PAYEE` inte ifyllt står det i stället att Swish-betalningen öppnar snart, utan betalknapp. Det står inget tack än, eftersom kunden inte har betalat. Orderbekräftelsesidan visar stegen Steg 1–3: Beställning mottagen → Betalning bekräftad → Skickad med PostNord (eller Klar att hämta), med kollinumret som länk till PostNords spårning och uppdateras automatiskt när ni ändrar status i admin.

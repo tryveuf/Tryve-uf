@@ -393,7 +393,7 @@ export const EN_HTML: Readonly<Record<string, string>> = {
 
           <h2 id="kontakt">Contact</h2>
           <p>
-            Email: <a href="mailto:kontakt@tryve.se">kontakt@tryve.se</a><br />
+            Email: <a href="mailto:tryve.uf@gmail.com">tryve.uf@gmail.com</a><br />
             Instagram: <a href="https://www.instagram.com/tryveuf/" target="_blank" rel="noopener">@tryveuf</a><br />
             TikTok: <a href="https://www.tiktok.com/@tryveuf" target="_blank" rel="noopener">@tryveuf</a><br />
             Company type: UF company within Junior Achievement Sweden (Ung Företagsamhet)<br />
@@ -439,13 +439,13 @@ export const EN_HTML: Readonly<Record<string, string>> = {
           <h2 id="storleksguide">Sizes</h2>
           <details>
             <summary>Which size should I choose?</summary>
-            <div><p>Flare tights come in sizes S, M and L and in two lengths, Short and Regular. Garment measurements in centimeters:</p><table><thead><tr><th>Size</th><th>EU</th><th>Hip</th><th>Length</th><th>Waist</th></tr></thead><tbody><tr><th>S</th><td>36</td><td>82</td><td>107</td><td>49</td></tr><tr><th>M</th><td>38</td><td>86</td><td>109</td><td>53</td></tr><tr><th>L</th><td>40</td><td>90</td><td>110</td><td>57</td></tr></tbody></table><p>Choose Short if you have shorter legs. If you are unsure, email <a href="mailto:kontakt@tryve.se">kontakt@tryve.se</a> and we will help you.</p></div>
+            <div><p>Flare tights come in sizes S, M and L and in two lengths, Short and Regular. Garment measurements in centimeters:</p><table><thead><tr><th>Size</th><th>EU</th><th>Hip</th><th>Length</th><th>Waist</th></tr></thead><tbody><tr><th>S</th><td>36</td><td>82</td><td>107</td><td>49</td></tr><tr><th>M</th><td>38</td><td>86</td><td>109</td><td>53</td></tr><tr><th>L</th><td>40</td><td>90</td><td>110</td><td>57</td></tr></tbody></table><p>Choose Short if you have shorter legs. If you are unsure, email <a href="mailto:tryve.uf@gmail.com">tryve.uf@gmail.com</a> and we will help you.</p></div>
           </details>
 
           <h2>Exchanges and returns</h2>
           <details>
             <summary>Can I exchange for another size?</summary>
-            <div><p>Yes, as long as the garment is unused and the size is in stock. Email <a href="mailto:kontakt@tryve.se">kontakt@tryve.se</a> with your order number.</p></div>
+            <div><p>Yes, as long as the garment is unused and the size is in stock. Email <a href="mailto:tryve.uf@gmail.com">tryve.uf@gmail.com</a> with your order number.</p></div>
           </details>
           <details>
             <summary>Can I cancel my purchase?</summary>
@@ -453,7 +453,7 @@ export const EN_HTML: Readonly<Record<string, string>> = {
           </details>
           <details>
             <summary>The item is damaged or wrong – what do I do?</summary>
-            <div><p>Contact us as soon as possible at <a href="mailto:kontakt@tryve.se">kontakt@tryve.se</a> with your order number and preferably a photo. We will arrange a new item or your money back.</p></div>
+            <div><p>Contact us as soon as possible at <a href="mailto:tryve.uf@gmail.com">tryve.uf@gmail.com</a> with your order number and preferably a photo. We will arrange a new item or your money back.</p></div>
           </details>
         </div>`,
 
@@ -465,7 +465,7 @@ export const EN_HTML: Readonly<Record<string, string>> = {
         <div class="prose">
 
           <h2>1. Seller</h2>
-          <p>Tryve UF, a young enterprise (UF company) within Junior Achievement Sweden (Ung Företagsamhet). Address: [fill in address]. Email: <a href="mailto:kontakt@tryve.se">kontakt@tryve.se</a>.</p>
+          <p>Tryve UF, a young enterprise (UF company) within Junior Achievement Sweden (Ung Företagsamhet). Address: [fill in address]. Email: <a href="mailto:tryve.uf@gmail.com">tryve.uf@gmail.com</a>.</p>
 
           <h2>2. Ordering and agreement</h2>
           <p>You can order if you are at least 18 years old, or if you are younger and have your guardian's consent. The agreement is made when you have received our order confirmation by email. We reserve the right to decline or cancel an order in case of obvious errors, for example incorrect prices or suspected fraud. If you have paid, you will then get your money back.</p>
@@ -480,7 +480,7 @@ export const EN_HTML: Readonly<Record<string, string>> = {
           <p>We ship the order within 1–3 business days after the payment is registered. If the delivery is delayed, we will let you know. If the delivery is more than 30 days late, you have the right to cancel the purchase and get your money back.</p>
 
           <h2>6. Right of withdrawal (14 days)</h2>
-          <p>Under the Swedish Distance Contracts Act you have the right to withdraw from the purchase within 14 days from the day you received the item. Let us know at <a href="mailto:kontakt@tryve.se">kontakt@tryve.se</a> with your order number. You can also use the Swedish Consumer Agency's <a href="https://www.konsumentverket.se/" rel="noopener">standard withdrawal form</a>.</p>
+          <p>Under the Swedish Distance Contracts Act you have the right to withdraw from the purchase within 14 days from the day you received the item. Let us know at <a href="mailto:tryve.uf@gmail.com">tryve.uf@gmail.com</a> with your order number. You can also use the Swedish Consumer Agency's <a href="https://www.konsumentverket.se/" rel="noopener">standard withdrawal form</a>.</p>
           <ul>
             <li>Send the item back no later than 14 days after notifying us. You pay for the return shipping.</li>
             <li>We refund the full amount, including the original shipping, no later than 14 days after receiving your notice. We may wait with the refund until we have received the item back.</li>
@@ -507,7 +507,7 @@ export const EN_HTML: Readonly<Record<string, string>> = {
           <p>We only collect the data needed to deliver your order. Here we explain what data that is, why we need it, how long we keep it and what rights you have under the General Data Protection Regulation (GDPR).</p>
 
           <h2>Data controller</h2>
-          <p>Tryve UF, a young enterprise (UF company) within Junior Achievement Sweden (Ung Företagsamhet), [fill in address]. Contact: <a href="mailto:kontakt@tryve.se">kontakt@tryve.se</a>.</p>
+          <p>Tryve UF, a young enterprise (UF company) within Junior Achievement Sweden (Ung Företagsamhet), [fill in address]. Contact: <a href="mailto:tryve.uf@gmail.com">tryve.uf@gmail.com</a>.</p>
 
           <h2>What data we collect and why</h2>
           <div class="table-wrap">
@@ -548,7 +548,7 @@ export const EN_HTML: Readonly<Record<string, string>> = {
           <p>We use no tracking or marketing cookies and no analytics service. Your cart and your language choice are stored in your own browser (localStorage), so they remain when you change pages. If you arrive via a QR code, we temporarily store in the browser (sessionStorage) which QR code you used, so we know which sales channel works. That data is deleted when you close the tab. The admin panel uses a necessary login cookie.</p>
 
           <h2>Your rights</h2>
-          <p>You have the right to know what data we have about you, to have errors corrected, to have data deleted (unless the law requires us to keep it), to restrict the processing, to object to processing based on legitimate interest and to get your data in a machine-readable format. Email <a href="mailto:kontakt@tryve.se">kontakt@tryve.se</a> and we will reply within one month.</p>
+          <p>You have the right to know what data we have about you, to have errors corrected, to have data deleted (unless the law requires us to keep it), to restrict the processing, to object to processing based on legitimate interest and to get your data in a machine-readable format. Email <a href="mailto:tryve.uf@gmail.com">tryve.uf@gmail.com</a> and we will reply within one month.</p>
           <p>If you are unhappy with how we handle your data, you can complain to the Swedish Authority for Privacy Protection (IMY), <a href="https://www.imy.se/" rel="noopener">imy.se</a>.</p>
         </div>`,
 };
