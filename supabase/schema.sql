@@ -147,20 +147,6 @@ create table if not exists ambassador_applications (
 create index if not exists ambassador_applications_created_idx
   on ambassador_applications (created_at desc);
 
--- Svar på färgomröstningen (/fargomrostning/). Svaren ligger som JSON, en kod
--- per fråga (frågorna finns i src/shared/survey.ts). E-posten krävs för att
--- svara men töms efter DATA_RETENTION_MONTHS, medan svaren sparas för statistiken.
-create table if not exists survey_responses (
-  id          bigint generated always as identity primary key,
-  created_at  timestamptz not null default now(),
-  email       text,
-  answers     jsonb not null check (jsonb_typeof(answers) = 'object')
-);
-create index if not exists survey_responses_created_idx
-  on survey_responses (created_at desc);
-create index if not exists survey_responses_email_idx
-  on survey_responses (email) where email is not null;
-
 alter table products       enable row level security;
 alter table product_sizes  enable row level security;
 alter table order_counters enable row level security;
@@ -169,10 +155,9 @@ alter table order_items    enable row level security;
 alter table order_events   enable row level security;
 alter table rate_limits    enable row level security;
 alter table ambassador_applications enable row level security;
-alter table survey_responses enable row level security;
 
 revoke all on table products, product_sizes, order_counters, orders, order_items, order_events, rate_limits,
-  ambassador_applications, survey_responses
+  ambassador_applications
   from anon, authenticated;
 
 -- ---------------------------------------------------------------------
@@ -499,8 +484,6 @@ begin
   delete from rate_limits where window_start < now() - interval '1 day';
   delete from ambassador_applications
    where created_at < now() - make_interval(months => p_months);
-  update survey_responses set email = null
-   where email is not null and created_at < now() - make_interval(months => p_months);
   return v_count;
 end;
 $$;
@@ -635,31 +618,6 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------
--- Färgomröstningen: spara ett svar (en gång per e-post) och lista alla svar.
--- ---------------------------------------------------------------------
-create or replace function create_survey_response(p_email text, p_answers jsonb) returns void
-language plpgsql
-set search_path = public
-as $$
-begin
-  if exists (select 1 from survey_responses where email = p_email) then
-    raise exception 'ALREADY_ANSWERED';
-  end if;
-  insert into survey_responses (email, answers) values (p_email, p_answers);
-end;
-$$;
-
-create or replace function admin_list_survey_responses() returns jsonb
-language sql stable
-set search_path = public
-as $$
-  select coalesce(jsonb_agg(jsonb_build_object(
-           'createdAt', created_at, 'email', email, 'answers', answers
-         ) order by created_at desc), '[]'::jsonb)
-    from survey_responses;
-$$;
-
--- ---------------------------------------------------------------------
 -- Behörigheter: bara service role (våra Netlify Functions) får anropa funktionerna.
 -- ---------------------------------------------------------------------
 revoke execute on function
@@ -676,9 +634,7 @@ revoke execute on function
   cancel_unpaid_orders(integer),
   set_tracking_number(text, text),
   delete_order(text),
-  create_ambassador_application(jsonb),
-  create_survey_response(text, jsonb),
-  admin_list_survey_responses()
+  create_ambassador_application(jsonb)
 from public, anon, authenticated;
 
 grant execute on function
@@ -695,7 +651,5 @@ grant execute on function
   cancel_unpaid_orders(integer),
   set_tracking_number(text, text),
   delete_order(text),
-  create_ambassador_application(jsonb),
-  create_survey_response(text, jsonb),
-  admin_list_survey_responses()
+  create_ambassador_application(jsonb)
 to service_role;

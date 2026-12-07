@@ -110,7 +110,7 @@ tryve.se/
 │       └── swish/             manual.ts = läge A, commerce.ts = läge B
 ├── supabase/
 │   ├── schema.sql             Tabeller, databasfunktioner och behörigheter
-│   └── seed.sql               Produkten (Flare tights, 450 kr)
+│   └── seed.sql               Produkterna (Flare tights i tre färger, 379 kr)
 ├── scripts/hashPassword.ts    Skapar lösenordshash till adminkontot
 ├── netlify.toml               Netlify-inställningar (bygg, säkerhetsrubriker)
 ├── .env.example               Mall för miljövariabler
@@ -393,16 +393,15 @@ Alla ordrar märks med sin källa. Ordrar via sajten får `webb` och ordrar via 
 - Ansökningar raderas automatiskt efter `DATA_RETENTION_MONTHS` månader (standard 6) av den nattliga funktionen `dailyMaintenance`.
 - Det finns inget inloggat ambassadörskonto ännu, så formuläret frågar inte efter något lösenord. Valideringen finns i `src/shared/ambassadorInput.ts` och sidan i `src/client/pages/ambassador.ts`.
 
-## 13e. Färgomröstning
+## 13e. Flare tights: färger, storlek och längd
 
-`/fargomrostning/` är en kort enkät (som ett Google-formulär) med två frågor: vilken färg kunden helst vill ha på flare tights (Svart, Vinröd, Brun eller Grå) och vilken storlek (S, M eller L). Sidan länkas från sidfoten.
+Flare tights kostar 379 kr och finns i tre färger: **svart, vinröd och mörkgrön**.
 
-- **Bilderna:** Färgerna visas som bilder av tightsen i `public/bilder/flare-tights/` (`svart.jpg`, `vinrod.jpg`, `brun.jpg`, `gra.jpg`). Svart, vinröd och grå kommer från en AI-genererad bild (ChatGPT) med samma pose, ljus och TRYVE-logga, uppdelad i tre. Brun är skapad ur den vinröda bilden genom att bara byta färgton och ljushet på tyget, efter leverantörens färg coffee, så ljus, skuggor och logga är identiska. Bilderna är förhandsvisningar, inte foton av riktiga plagg. Byt ut dem mot riktiga produktfoton när ni har dem, med samma filnamn.
-- **E-post krävs:** Utan e-post går det inte att skicka in, och varje e-post kan svara en gång. En IP-adress kan skicka högst 5 svar per timme.
-- **Var svaren hamnar:** Svaren sparas i tabellen `survey_responses` i Supabase. I admin finns fliken **Färgomröstning** med antal svar, populäraste färg, vanligaste storlek och en tabell per fråga. Knappen **Exportera svar (CSV)** ger alla svar i Excel.
-- **Lagring:** E-postadresserna töms automatiskt efter `DATA_RETENTION_MONTHS` (standard 6). Svaren sparas sedan anonymt för statistiken.
-- **Ändra frågorna:** Frågorna finns i `src/shared/survey.ts` och används av sidan, servern och admin. Lägg in den engelska texten i `src/client/translationsSurvey.ts`. Koden klarar även flerval, skala 1–5 och fritext.
-- **Lokal demo:** Utan Netlify låtsas sidan att svaret skickades, och admin visar påhittade svar.
+- **Färger:** Varje färg är en egen produkt i `supabase/seed.sql` (`flare-tights-svart`, `flare-tights-vinrod`, `flare-tights-morkgron`), så att färgen syns i ordern, t.ex. "Flare tights – Vinröd". På produktsidan visas färgerna som rutor som länkar mellan dem. Vilka produkter som hör ihop, färgernas namn och rutornas färg står i `src/client/productInfo.ts` (`group`, `color`, `swatch`).
+- **Storlek och längd:** Varianterna heter t.ex. "M Regular" och har eget lager per kombination i `product_sizes`. Produktsidan visar dem som två val, **Storlek** (S, M, L) och **Längd** (Short, Regular). Koden finns i `src/shared/variants.ts`.
+- **Storleksguide:** Tabellen med EU-storlek, höft, längd och midja (cm) ligger i `src/client/productInfo.ts`.
+- **Bilderna:** `public/bilder/flare-tights/` (`svart.jpg`, `vinrod.jpg`, `morkgron.jpg`). Svart och vinröd kommer från en AI-genererad bild (ChatGPT) med samma pose, ljus och TRYVE-logga. Mörkgrön är skapad ur den vinröda bilden genom att bara byta färgton och ljushet på tyget, så ljus, skuggor och logga är identiska. Bilderna är förhandsvisningar, inte foton av riktiga plagg. Byt ut dem mot riktiga produktfoton när ni har dem, med samma filnamn.
+- **Startsidan:** Nyheten "Flare tights i tre färger" visar de tre färgerna, och varje färg länkar till sin produktsida.
 
 ## 13d. Språk (svenska och engelska)
 
@@ -431,7 +430,7 @@ Gå till `https://tryve.se/admin/`. Sidan länkas inte från sajten och indexera
 - **Användarnamn `admin`** + ert lösenord: riktiga ordrar.
 - **Användarnamn `demo`** + demolösenordet: **bara påhittad data** (skapas i `netlify/lib/demoData.ts`). Inga riktiga kunduppgifter kan visas, och ändringar sparas inte. Använd det på UF-mässor.
 
-**Ordrar:** varje order visar alla sina varor i kolumnen **Varor**, t.ex. "1 × Flare tights, **M**". Sök på namn, e-post, ordernummer, adress eller produkt. Filtrera på status, vara (produkt + storlek) och källa. Klicka på en kolumnrubrik för att sortera. Ändra status direkt i rullistan. Om en order avbryts läggs alla dess varor tillbaka i lager.
+**Ordrar:** varje order visar alla sina varor i kolumnen **Varor**, t.ex. "1 × Flare tights – Vinröd, **M Regular**". Sök på namn, e-post, ordernummer, adress eller produkt. Filtrera på status, vara (produkt + storlek) och källa. Klicka på en kolumnrubrik för att sortera. Ändra status direkt i rullistan. Om en order avbryts läggs alla dess varor tillbaka i lager.
 
 **Exportera CSV (Excel):** exporterar ordrarna som visas just nu, med de filter du valt. Filen har **en rad per vara**, med orderns uppgifter på varje rad, vilket gör den bra som packlista. Kolumnen *Ordertotal* finns med för bokföringen. Filen öppnas direkt i Excel med svenska tecken.
 

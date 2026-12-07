@@ -14,7 +14,6 @@ const LIMITS = {
   login: { max: 10, windowSeconds: 15 * 60 }, // 10 inloggningsförsök per 15 min
   swish: { max: 20, windowSeconds: 10 * 60 }, // 20 Swish-starter per 10 min
   ambassador: { max: 3, windowSeconds: 60 * 60 }, // 3 ambassadörsansökningar per timme
-  survey: { max: 5, windowSeconds: 60 * 60 }, // 5 röster i färgomröstningen per timme
 } as const;
 
 export type LimitKind = keyof typeof LIMITS;

@@ -139,17 +139,6 @@ export const AdminOrdersResponseSchema = v.object({
 });
 export type AdminOrdersResponse = v.InferOutput<typeof AdminOrdersResponseSchema>;
 
-/** Ett röster i färgomröstningen, som admin får det. E-posten är null när den rensats. */
-export const SurveyResponseSchema = v.object({
-  createdAt: v.string(),
-  email: v.nullable(v.string()),
-  answers: v.record(v.string(), v.union([v.string(), v.array(v.string())])),
-});
-export const AdminSurveyResponseSchema = v.object({
-  role: RoleSchema,
-  responses: v.array(SurveyResponseSchema),
-});
-export type AdminSurveyResponse = v.InferOutput<typeof AdminSurveyResponseSchema>;
 export const StatusUpdateResponseSchema = v.object({ order: OrderSchema });
 /** Svar när en order tagits bort: hur många senare ordrar som fick nytt nummer. */
 export const DeleteOrderResponseSchema = v.object({

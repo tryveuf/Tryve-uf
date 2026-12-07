@@ -14,7 +14,6 @@ import { byId } from '../dom.ts';
 import { initOrdersView, replaceOrder, setOrders } from './ordersView.ts';
 import { initPosterView } from './posterView.ts';
 import { renderSummary } from './summaryView.ts';
-import { initSurveyView, loadSurvey } from './surveyView.ts';
 
 const loginView = byId('login-view', HTMLElement);
 const appView = byId('app-view', HTMLElement);
@@ -26,7 +25,6 @@ const loadError = byId('load-error', HTMLParagraphElement);
 
 let orders: Order[] = [];
 let posterReady = false;
-let surveyLoaded = false;
 
 /**
  * Lokal demo (`vite` utan Netlify): inloggningen och ordrarna kommer annars från
@@ -139,11 +137,6 @@ function selectTab(name: string): void {
     const panel = document.getElementById(`panel-${tab.dataset['tab'] ?? ''}`);
     if (panel !== null) panel.hidden = !selected;
   }
-  // Svaren på färgomröstningen hämtas första gången fliken öppnas.
-  if (name === 'survey' && !surveyLoaded) {
-    surveyLoaded = true;
-    void loadSurvey();
-  }
   if (name === 'qr' && !posterReady) {
     initPosterView();
     posterReady = true;
@@ -178,7 +171,6 @@ async function login(): Promise<void> {
 
 async function init(): Promise<void> {
   initOrdersView(changeStatus, saveTracking, removeOrder);
-  initSurveyView();
   loginForm.addEventListener('submit', (event) => {
     event.preventDefault();
     void login();
@@ -194,7 +186,6 @@ async function init(): Promise<void> {
   });
   byId('refresh', HTMLButtonElement).addEventListener('click', () => {
     void loadOrders();
-    if (surveyLoaded) void loadSurvey();
   });
   for (const tab of document.querySelectorAll<HTMLButtonElement>('[role="tab"]')) {
     tab.addEventListener('click', () => {

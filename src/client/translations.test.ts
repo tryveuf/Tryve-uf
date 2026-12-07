@@ -9,7 +9,6 @@ import { join, relative } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { SURVEY_QUESTIONS } from '../shared/survey.ts';
 import { normalizeKey } from './i18n.ts';
 import { EN, EN_HTML } from './translations.ts';
 
@@ -61,14 +60,12 @@ function messageKeys(): Map<string, string> {
   const files = [
     'src/shared/orderInput.ts',
     'src/shared/ambassadorInput.ts',
-    'src/shared/survey.ts',
     'src/shared/orderStatus.ts',
     'netlify/lib/orders.ts',
     'netlify/lib/http.ts',
     'netlify/lib/rateLimit.ts',
     'netlify/functions/orders.ts',
     'netlify/functions/ambassador.ts',
-    'netlify/functions/survey.ts',
     'netlify/functions/orderStatus.ts',
     'netlify/functions/swishStart.ts',
   ];
@@ -107,17 +104,6 @@ describe('översättningar', () => {
     const missing = [...messageKeys()]
       .filter(([key]) => EN[key] === undefined)
       .map(([key, file]) => `${relative(ROOT, join(ROOT, file))}: ${key}`);
-    expect(missing).toEqual([]);
-  });
-
-  it('färgomröstningens frågor och svarsalternativ har engelska', () => {
-    const texts = SURVEY_QUESTIONS.flatMap((q): string[] => {
-      if (q.type === 'scale') return [q.label, q.low, q.high];
-      if (q.type === 'text') return [q.label];
-      const options = q.options.map((o) => o.label);
-      return q.type === 'multi' ? [q.label, q.hint, ...options] : [q.label, ...options];
-    });
-    const missing = texts.filter((text) => EN[text] === undefined);
     expect(missing).toEqual([]);
   });
 

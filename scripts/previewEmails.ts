@@ -20,7 +20,10 @@ import { SHIPPING_FEE_SEK } from '../src/shared/delivery.ts';
 
 process.env['SITE_URL'] ??= 'http://localhost:5173';
 
-const images: ProductImages = { 'flare-tights': '/bilder/flare-tights/svart-sida.jpg' };
+const images: ProductImages = {
+  'flare-tights-svart': '/bilder/flare-tights/svart.jpg',
+  'flare-tights-vinrod': '/bilder/flare-tights/vinrod.jpg',
+};
 const order: Order = {
   orderNumber: 'TU-2026-0001',
   createdAt: new Date().toISOString(),
@@ -36,23 +39,23 @@ const order: Order = {
   trackingNumber: null,
   items: [
     {
-      productId: 'flare-tights',
-      productName: 'Flare tights',
-      size: 'S',
+      productId: 'flare-tights-svart',
+      productName: 'Flare tights – Svart',
+      size: 'S Regular',
       quantity: 1,
-      unitPriceSek: 450,
-      lineTotalSek: 450,
+      unitPriceSek: 379,
+      lineTotalSek: 379,
     },
     {
-      productId: 'flare-tights',
-      productName: 'Flare tights',
-      size: 'M',
+      productId: 'flare-tights-vinrod',
+      productName: 'Flare tights – Vinröd',
+      size: 'M Short',
       quantity: 2,
-      unitPriceSek: 450,
-      lineTotalSek: 900,
+      unitPriceSek: 379,
+      lineTotalSek: 758,
     },
   ],
-  totalSek: 1350 + SHIPPING_FEE_SEK,
+  totalSek: 1137 + SHIPPING_FEE_SEK,
   source: 'webb',
   paidAt: null,
   shippedAt: null,

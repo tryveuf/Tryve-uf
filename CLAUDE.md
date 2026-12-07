@@ -36,7 +36,9 @@ Anpassning till detta projekt:
 - Logotyp: i `public/logo/`. `tryve-stor.png` är hela loggan (stora T:et med TRYVE) och visas bara stort, på startsidan och vid admininloggningen. Överallt annars (sidhuvud, sidfot, admin, mejl, affisch) används ordbilden `tryve-text.png`, aldrig TRYVE skrivet i ett typsnitt och aldrig T:et ensamt.
   Namnet visas som "Tryve"/"TRYVE" (utan UF), centrerat i sidhuvudet. "Tryve UF" används bara som juridiskt
   företagsnamn i köpvillkor och integritetspolicy. Domänen är tryve.se och GitHub-repot är tryveuf/Tryve-uf.
-- Produkter: en produkt, `flare-tights` ("Flare tights", 450 kr, storlek XS–XL, bild i `public/bilder/flare-tights/`) i `supabase/seed.sql`. Inga paket,
+- Produkter: Flare tights (379 kr) i tre färger, en produkt per färg i `supabase/seed.sql`: `flare-tights-svart`, `-vinrod`, `-morkgron`
+  (färgval och storleksguide i `src/client/productInfo.ts`). Varianter är storlek + längd, t.ex. "M Regular" (S/M/L, Short/Regular,
+  se `src/shared/variants.ts`). Bilder i `public/bilder/flare-tights/`. Ingen färgomröstning. Inga paket,
   klassbeställningar, kampanjer eller skolhämtning. Alla ordrar skickas hem med PostNord (49 kr).
 - Bli ambassadör: `/bli-ambassador/` sparar ansökningar i `ambassador_applications` via `/api/ambassador`.
   Inget ambassadörskonto eller lösenord finns ännu.

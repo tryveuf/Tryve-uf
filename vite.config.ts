@@ -10,7 +10,6 @@ const PAGES = [
   'bestall/index.html',
   'produkt/index.html',
   'bli-ambassador/index.html',
-  'fargomrostning/index.html',
   'kassa/index.html',
   'order/index.html',
   'vanliga-fragor/index.html',

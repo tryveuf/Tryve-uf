@@ -38,12 +38,14 @@ Gå igenom hela listan på den publicerade sajten (eller en deploy preview) **b�
 - [ ] Klick på produktens namn eller bild (på startsidan och produktsidan) öppnar `/produkt/?id=…`.
 - [ ] Produktsidan visar stora bilder, pris, beskrivning, storlek som knappar (slut i lager överstruket), antal och **Lägg i varukorgen**.
 - [ ] **Lägg i varukorgen** utan vald storlek ger "Välj … först". Med val läggs rätt antal till och siffran i sidhuvudet ökar.
-- [ ] Flare tights kostar 450 kr, finns i XS–XL och visar produktbilden. Komplettera texten i Supabase, och material och storleksguide i `src/client/productInfo.ts`.
+- [ ] Flare tights kostar 379 kr och finns i svart, vinröd och mörkgrön. Färgrutorna på produktsidan byter mellan färgerna, och den valda har svart ram.
+- [ ] Produktsidan har två val: **Storlek** (S, M, L) och **Längd** (Short, Regular). Utan storlek eller längd ger **Lägg i varukorgen** "Välj storlek först" eller "Välj längd först". I varukorgen och ordern står t.ex. "Flare tights – Vinröd, M Regular".
+- [ ] **Storleksguide** visar EU-storlek, höft, längd och midja i cm. Komplettera material och tvättråd i `src/client/productInfo.ts`.
 - [ ] "Passar bra ihop med" visar de andra produkterna.
 - [ ] En felaktig länk (`/produkt/?id=finns-inte`) visar "Produkten hittades inte".
 - [ ] På dator ligger bilderna till vänster och köpdelen till höger. På mobil ligger de under varandra.
 - [ ] Hela produktbilden syns utan beskärning, både på kortet och på produktsidan.
-- [ ] Märket "Nyhet" och färgen "Svart" syns på kortet och ovanför produktnamnet. Rutan **Passform** stämmer med plagget (texten ligger i `productInfo.ts`).
+- [ ] Märket "Nyhet" syns på kortet och ovanför produktnamnet. Rutan **Passform** stämmer med plagget (texten ligger i `productInfo.ts`).
 - [ ] På mobil dyker en köprad upp längst ner när man scrollat förbi **Lägg i varukorgen**. Utan vald storlek scrollar den upp och visar "Välj … först".
 
 ## Varukorg
@@ -90,16 +92,6 @@ Gå igenom hela listan på den publicerade sajten (eller en deploy preview) **b�
 - [ ] Instagram går att skriva som `@namn`, `namn` eller en länk till profilen. Otillåtna tecken (t.ex. å) ger ett tydligt fel.
 - [ ] En korrekt ansökan visar "Tack för din ansökan!", hamnar i Supabase → `ambassador_applications`, och ger kvitto till den sökande och notis till `SHOP_EMAIL`.
 - [ ] Samma e-post igen samma dygn ger "Vi har redan fått din ansökan".
-
-## Färgomröstning
-
-- [ ] `/fargomrostning/` nås från nyheten "Hjälp oss välja nästa färg" på startsidan och från sidfoten, och visar två frågor: färg (fyra bilder) och storlek (S, M, L).
-- [ ] På dator zoomar färgbilden in lite och ramen blir svart när muspekaren är över den, både i enkäten och i nyheten på startsidan. Den grå syns tydligt mot bakgrunden.
-- [ ] Bilderna visar tightsen i svart, vinrött, brunt och grått med samma pose, ljus och TRYVE-logga. Ett klick på en bild väljer färgen (svart namnrad).
-- [ ] Skicka utan svar, e-post eller godkännande ger fel vid varje fråga och en sammanfattning högst upp.
-- [ ] Ett korrekt svar visar "Tack för dina svar!" och hamnar i Supabase → `survey_responses`. Samma e-post igen ger "Du har redan svarat".
-- [ ] Admin → **Färgomröstning** visar antal svar, populäraste färg, vanligaste storlek och en tabell per fråga. **Exportera svar (CSV)** öppnas i Excel.
-- [ ] Sidan fungerar på engelska (EN).
 
 ## Swish läge A
 

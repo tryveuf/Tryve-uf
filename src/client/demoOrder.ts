@@ -19,12 +19,12 @@ export function demoOrder(statusParam: string | null): PublicOrder {
   const status: OrderStatus = parsed.success ? parsed.output : 'betald';
   const items = [
     {
-      productId: 'flare-tights',
-      productName: 'Flare tights',
-      size: 'S',
+      productId: 'flare-tights-vinrod',
+      productName: 'Flare tights – Vinröd',
+      size: 'M Regular',
       quantity: 1,
-      unitPriceSek: 450,
-      lineTotalSek: 450,
+      unitPriceSek: 379,
+      lineTotalSek: 379,
     },
   ];
   return {
@@ -39,7 +39,7 @@ export function demoOrder(statusParam: string | null): PublicOrder {
     shippingSek: SHIPPING_FEE_SEK,
     trackingNumber: status === 'skickad' || status === 'levererad' ? '00123456781001' : null,
     items,
-    totalSek: 450 + SHIPPING_FEE_SEK,
+    totalSek: 379 + SHIPPING_FEE_SEK,
     paymentMode: 'manual',
     // Som den riktiga sajten innan Swish-numret är inlagt: betalknappen är inaktiv.
     swishEnabled: false,

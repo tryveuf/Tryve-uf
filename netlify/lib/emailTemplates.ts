@@ -31,7 +31,7 @@ ${bodyHtml}
 </div></body></html>`;
 }
 
-/** Produktbild per produkt-id, t.ex. { 'flare-tights': '/bilder/flare-tights/svart-sida.jpg' }. */
+/** Produktbild per produkt-id, t.ex. { 'flare-tights-svart': '/bilder/flare-tights/svart.jpg' }. */
 export type ProductImages = Readonly<Record<string, string>>;
 
 /** Gör en bildsökväg på sajten till en hel adress, eftersom mejl behöver https://… */

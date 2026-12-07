@@ -8,8 +8,6 @@
  * Produktnamn och beskrivningar kommer från databasen och översätts inte här.
  */
 
-import { EN_SURVEY } from './translationsSurvey.ts';
-
 export const EN: Readonly<Record<string, string>> = {
   // --- Sidhuvud, sidfot och sidtitlar ---
   'Hoppa till innehållet': 'Skip to content',
@@ -93,9 +91,27 @@ export const EN: Readonly<Record<string, string>> = {
   'Betala enkelt med Swish': 'Pay easily with Swish',
   'Leverans med PostNord': 'Delivery by PostNord',
   '14 dagars ångerrätt': '14-day right of withdrawal',
-  // Färgomröstningen ligger i en egen fil för att hålla den här filen kort.
-  ...EN_SURVEY,
   'Om produkten': 'About the product',
+  'Flare tights i tre färger': 'Flare tights in three colors',
+  'Svart, vinröd och mörkgrön. Välj storlek och längd, Short eller Regular.':
+    'Black, burgundy and dark green. Choose your size and length, Short or Regular.',
+  'Flare tights i {color}': 'Flare tights in {color}',
+  Vinröd: 'Burgundy',
+  Mörkgrön: 'Dark green',
+  Färg: 'Color',
+  Längd: 'Length',
+  och: 'and',
+  'Välj storlek först.': 'Choose a size first.',
+  'Välj längd först.': 'Choose a length first.',
+  '{variant} är slut just nu. Välj en annan storlek eller längd.':
+    '{variant} is sold out right now. Choose another size or length.',
+  'Två längder: Short och Regular': 'Two lengths: Short and Regular',
+  'Plaggets mått i centimeter. Välj längd efter hur långa ben du har: Short är kortare än Regular.':
+    'Garment measurements in centimeters. Choose the length for your legs: Short is shorter than Regular.',
+  EU: 'EU',
+  'Höft (cm)': 'Hip (cm)',
+  'Längd (cm)': 'Length (cm)',
+  'Midja (cm)': 'Waist (cm)',
   Sammanfattning: 'Summary',
   'Swish-betalningen öppnar snart. Vi mejlar dig när du kan betala, och din beställning är sparad så länge.':
     'Swish payment opens soon. We will email you when you can pay, and your order is saved until then.',
@@ -423,7 +439,7 @@ export const EN_HTML: Readonly<Record<string, string>> = {
           <h2 id="storleksguide">Sizes</h2>
           <details>
             <summary>Which size should I choose?</summary>
-            <div><p>The product comes in sizes XS–XL. A size chart is coming here soon. If you are unsure, email <a href="mailto:kontakt@tryve.se">kontakt@tryve.se</a> and we will help you.</p></div>
+            <div><p>Flare tights come in sizes S, M and L and in two lengths, Short and Regular. Garment measurements in centimeters:</p><table><thead><tr><th>Size</th><th>EU</th><th>Hip</th><th>Length</th><th>Waist</th></tr></thead><tbody><tr><th>S</th><td>36</td><td>82</td><td>107</td><td>49</td></tr><tr><th>M</th><td>38</td><td>86</td><td>109</td><td>53</td></tr><tr><th>L</th><td>40</td><td>90</td><td>110</td><td>57</td></tr></tbody></table><p>Choose Short if you have shorter legs. If you are unsure, email <a href="mailto:kontakt@tryve.se">kontakt@tryve.se</a> and we will help you.</p></div>
           </details>
 
           <h2>Exchanges and returns</h2>
@@ -503,7 +519,6 @@ export const EN_HTML: Readonly<Record<string, string>> = {
               <tr><td>Cell phone number (optional)</td><td>To match your Swish payment with your order</td><td>Contract</td></tr>
               <tr><td>Comment (optional)</td><td>Anything you want to tell us about the order</td><td>Contract</td></tr>
               <tr><td>Ambassador application: name, email, city, Instagram account and message</td><td>To review your application and reply to you</td><td>Consent</td></tr>
-              <tr><td>Color vote: email and your answers (preferred color and size)</td><td>To add up the answers and make sure each person only answers once</td><td>Consent</td></tr>
               <tr><td>Order number, product, amount and date</td><td>Bookkeeping</td><td>Legal obligation (Swedish Bookkeeping Act)</td></tr>
               <tr><td>Scrambled (hashed) IP address</td><td>Protection against spam and intrusion attempts</td><td>Legitimate interest</td></tr>
             </tbody>
@@ -516,7 +531,6 @@ export const EN_HTML: Readonly<Record<string, string>> = {
             <li>Name, address, email, cell phone number and comment are deleted automatically <strong>6 months</strong> after the order has been shipped or canceled.</li>
             <li>Order number, date, product and amount are kept for <strong>7 years</strong>, as required by the Swedish Bookkeeping Act.</li>
             <li>Ambassador applications are deleted automatically <strong>6 months</strong> after they were sent.</li>
-            <li>In the color vote, your email is deleted automatically after <strong>6 months</strong>. The answers are then kept without any link to you, for statistics only.</li>
             <li>Scrambled IP addresses are deleted after <strong>one day</strong>.</li>
           </ul>
 

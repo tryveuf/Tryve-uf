@@ -3,6 +3,7 @@ import type { Product } from '../../shared/apiTypes.ts';
 import { SHIPPING_FEE_SEK } from '../../shared/delivery.ts';
 import { formatSek } from '../../shared/format.ts';
 import { MAX_QUANTITY } from '../../shared/orderInput.ts';
+import { hasLengths, joinVariant, splitVariant, uniqueParts } from '../../shared/variants.ts';
 import { addToCart } from '../cart.ts';
 import { byId, h, nodes } from '../dom.ts';
 import { productGallery } from '../gallery.ts';
@@ -21,8 +22,134 @@ function setMetaDescription(text: string): void {
   document.querySelector('meta[name="description"]')?.setAttribute('content', text);
 }
 
+/** En grupp knappar (radioknappar), t.ex. Storlek eller Längd. Slut i lager är överstruket. */
+function optionGroup(
+  legend: string,
+  name: string,
+  values: readonly { value: string; available: boolean }[],
+  onChange: () => void,
+): HTMLFieldSetElement {
+  const options = values.map((option) => {
+    const input = h('input', {
+      type: 'radio',
+      name,
+      value: option.value,
+      disabled: !option.available,
+      checked: values.length === 1 && option.available,
+    });
+    input.addEventListener('change', onChange);
+    return h(
+      'label',
+      { class: 'variant-option', 'data-disabled': String(!option.available) },
+      input,
+      h('span', {}, option.value),
+      option.available ? null : h('span', { class: 'visually-hidden' }, ` (${t('slut i lager')})`),
+    );
+  });
+  return h(
+    'fieldset',
+    { class: 'variant-picker' },
+    h('legend', {}, legend),
+    h('div', { class: 'variant-options' }, ...options),
+  );
+}
+
+/**
+ * Storlek och längd som två val (t.ex. M och Regular). En storlek eller längd
+ * är bara valbar om någon kombination med den finns i lager.
+ */
+function sizeAndLengthPicker(product: Product, onChange: () => void): HTMLElement {
+  const variants = product.sizes.map((s) => s.size);
+  const inStock = (part: 'size' | 'length', value: string): boolean =>
+    product.sizes.some((s) => s.available && splitVariant(s.size)?.[part] === value);
+  return h(
+    'div',
+    { class: 'variant-groups' },
+    optionGroup(
+      t('Storlek'),
+      'size',
+      uniqueParts(variants, 'size').map((value) => ({ value, available: inStock('size', value) })),
+      onChange,
+    ),
+    optionGroup(
+      t('Längd'),
+      'length',
+      uniqueParts(variants, 'length').map((value) => ({
+        value,
+        available: inStock('length', value),
+      })),
+      onChange,
+    ),
+  );
+}
+
+/**
+ * Vald variant i formuläret, t.ex. "M Regular", eller ett felmeddelande om
+ * något val saknas eller kombinationen är slut.
+ */
+function selectedVariant(
+  form: HTMLFormElement,
+  product: Product,
+): { variant: string } | { error: string } {
+  const value = (name: string): string | undefined =>
+    form.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`)?.value;
+  if (!hasLengths(product.sizes.map((s) => s.size))) {
+    const variant = value('variant');
+    return variant === undefined
+      ? { error: t('Välj {label} först.', { label: variantLabel(product) }) }
+      : { variant };
+  }
+  const size = value('size');
+  const length = value('length');
+  if (size === undefined) return { error: t('Välj storlek först.') };
+  if (length === undefined) return { error: t('Välj längd först.') };
+  const variant = joinVariant(size, length);
+  const found = product.sizes.find((s) => s.size === variant);
+  return found?.available === true
+    ? { variant }
+    : { error: t('{variant} är slut just nu. Välj en annan storlek eller längd.', { variant }) };
+}
+
+/**
+ * Färgval: samma plagg i andra färger (produkter i samma grupp i productInfo).
+ * Varje färg är en länk till den färgens produktsida.
+ */
+function colorPicker(product: Product, products: readonly Product[]): HTMLElement | null {
+  const info = productInfo(product.id);
+  if (info.group === undefined) return null;
+  const siblings = products.filter((p) => productInfo(p.id).group === info.group);
+  if (siblings.length < 2) return null;
+  return h(
+    'div',
+    { class: 'color-picker' },
+    h(
+      'p',
+      { class: 'color-picker-label' },
+      `${t('Färg')}: `,
+      h('strong', {}, info.color === undefined ? '' : t(info.color)),
+    ),
+    h(
+      'div',
+      { class: 'color-swatches' },
+      ...siblings.map((sibling) => {
+        const siblingInfo = productInfo(sibling.id);
+        const current = sibling.id === product.id;
+        const swatch = h('a', {
+          class: 'color-swatch',
+          href: `/produkt/?id=${encodeURIComponent(sibling.id)}`,
+          'aria-label': siblingInfo.color === undefined ? sibling.name : t(siblingInfo.color),
+          'aria-current': current ? 'true' : undefined,
+        });
+        if (siblingInfo.swatch !== undefined) swatch.style.background = siblingInfo.swatch;
+        return swatch;
+      }),
+    ),
+  );
+}
+
 /** Storlekar som knappar (radioknappar). Slut i lager visas överstruket. */
-function variantPicker(product: Product, onChange: () => void): HTMLFieldSetElement {
+function variantPicker(product: Product, onChange: () => void): HTMLElement {
+  if (hasLengths(product.sizes.map((s) => s.size))) return sizeAndLengthPicker(product, onChange);
   const available = product.sizes.filter((s) => s.available);
   const options = product.sizes.map((size) => {
     const input = h('input', {
@@ -88,7 +215,7 @@ function sizeTable(table: NonNullable<SizeGuide['table']>): HTMLTableElement {
   return h(
     'table',
     {},
-    h('thead', {}, h('tr', {}, ...table.columns.map((c) => h('th', { scope: 'col' }, c)))),
+    h('thead', {}, h('tr', {}, ...table.columns.map((c) => h('th', { scope: 'col' }, t(c))))),
     h(
       'tbody',
       {},
@@ -112,7 +239,7 @@ function sizeGuideSection(guide: SizeGuide): HTMLElement {
       'div',
       { class: 'prose' },
       ...nodes(
-        h('p', {}, guide.note),
+        h('p', {}, t(guide.note)),
         guide.table === undefined
           ? null
           : h('div', { class: 'table-wrap' }, sizeTable(guide.table)),
@@ -151,7 +278,7 @@ function addStructuredData(product: Product): void {
   document.head.append(script);
 }
 
-function renderProduct(product: Product): void {
+function renderProduct(product: Product, products: readonly Product[]): void {
   addStructuredData(product);
   document.title = `${product.name} – Tryve`;
   breadcrumb.textContent = product.name;
@@ -207,14 +334,16 @@ function renderProduct(product: Product): void {
   );
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    const selected = form.querySelector<HTMLInputElement>('input[name="variant"]:checked');
-    if (selected === null) {
+    const selected = selectedVariant(form, product);
+    if ('error' in selected) {
       status.className = 'add-status field-error';
-      status.textContent = t('Välj {label} först.', { label: variantLabel(product) });
-      form.querySelector<HTMLInputElement>('input[name="variant"]:not(:disabled)')?.focus();
+      status.textContent = selected.error;
+      form
+        .querySelector<HTMLInputElement>('input[type="radio"]:not(:disabled):not(:checked)')
+        ?.focus();
       return;
     }
-    const added = addToCart(product.id, selected.value, quantity);
+    const added = addToCart(product.id, selected.variant, quantity);
     if (added === 0) {
       status.className = 'add-status field-error';
       status.textContent = t('Du har redan {max} st i varukorgen, det är max per vara.', {
@@ -226,7 +355,7 @@ function renderProduct(product: Product): void {
     status.className = 'add-status';
     status.replaceChildren(
       hasVariantChoice(product)
-        ? `${t('Tillagd: {count} × {name}, {size}.', { count: quantity, name: product.name, size: selected.value })} `
+        ? `${t('Tillagd: {count} × {name}, {size}.', { count: quantity, name: product.name, size: selected.variant })} `
         : `${t('Tillagd: {count} × {name}.', { count: quantity, name: product.name })} `,
       h('a', { href: '/kassa/' }, t('Till kassan')),
     );
@@ -243,22 +372,18 @@ function renderProduct(product: Product): void {
         'div',
         { class: 'product-summary' },
         ...nodes(
-          info.badge === undefined && info.color === undefined
+          info.badge === undefined
             ? null
             : h(
                 'p',
                 { class: 'product-eyebrow' },
-                ...nodes(
-                  info.badge === undefined
-                    ? null
-                    : h('span', { class: 'product-badge' }, t(info.badge)),
-                  info.color === undefined ? null : h('span', {}, t(info.color)),
-                ),
+                h('span', { class: 'product-badge' }, t(info.badge)),
               ),
         ),
         h('h1', {}, product.name),
         h('p', { class: 'product-price' }, formatSek(product.priceSek)),
         h('p', { class: 'product-description' }, product.description),
+        ...nodes(colorPicker(product, products)),
         inStock
           ? form
           : h('p', { class: 'notice' }, t('Slut i lager just nu. Kom tillbaka snart!')),
@@ -315,7 +440,11 @@ function renderProduct(product: Product): void {
 }
 
 function renderRelated(products: readonly Product[], current: Product): void {
-  const others = products.filter((p) => p.id !== current.id);
+  // Samma plagg i andra färger visas redan i färgvalet, inte här.
+  const group = productInfo(current.id).group;
+  const others = products.filter(
+    (p) => p.id !== current.id && (group === undefined || productInfo(p.id).group !== group),
+  );
   if (others.length === 0) return;
   relatedGrid.replaceChildren(...others.map(productCard));
   related.hidden = false;
@@ -338,7 +467,7 @@ async function init(): Promise<void> {
       renderNotFound(t('Länken kan vara gammal, eller så säljer vi inte produkten längre.'));
       return;
     }
-    renderProduct(product);
+    renderProduct(product, products);
     renderRelated(products, product);
   } catch (error) {
     renderNotFound(error instanceof Error ? error.message : t('Kunde inte hämta produkten.'));

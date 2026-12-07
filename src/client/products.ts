@@ -2,6 +2,7 @@
 import { type Product, ProductsResponseSchema } from '../shared/apiTypes.ts';
 import { formatSek } from '../shared/format.ts';
 import { MAX_QUANTITY } from '../shared/orderInput.ts';
+import { hasLengths, uniqueParts } from '../shared/variants.ts';
 import { apiGet } from './api.ts';
 import { addToCart } from './cart.ts';
 import { h, nodes } from './dom.ts';
@@ -42,9 +43,17 @@ export function hasVariantChoice(product: Product): boolean {
   return product.sizes.length > 1;
 }
 
-/** T.ex. "Storlekar XS–XL". */
+/** T.ex. "Storlekar XS–XL", eller "S–L · Short och Regular" för storlek och längd. */
 function variantSummary(product: Product): string {
   const sizes = availableSizes(product);
+  if (sizes.length > 0 && hasLengths(sizes)) {
+    const sizeParts = uniqueParts(sizes, 'size');
+    const range =
+      sizeParts.length === 1
+        ? (sizeParts[0] ?? '')
+        : `${sizeParts[0] ?? ''}–${sizeParts.at(-1) ?? ''}`;
+    return `${range} · ${uniqueParts(sizes, 'length').join(` ${t('och')} `)}`;
+  }
   const first = sizes[0];
   const last = sizes.at(-1);
   if (first === undefined || last === undefined) return t('Slut i lager');
@@ -143,7 +152,6 @@ export function productCard(product: Product): HTMLElement {
       { class: 'product-card-body' },
       // Beskrivningen visas bara på produktens egen sida.
       h('h3', {}, h('a', { href: productUrl(product), class: 'product-link' }, product.name)),
-      ...nodes(info.color === undefined ? null : h('p', { class: 'product-color' }, t(info.color))),
       h(
         'div',
         { class: 'product-meta' },

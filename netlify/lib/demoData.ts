@@ -6,7 +6,6 @@
 import type { Order, OrderItem } from '../../src/shared/apiTypes.ts';
 import { SHIPPING_FEE_SEK } from '../../src/shared/delivery.ts';
 import type { OrderStatus } from '../../src/shared/orderStatus.ts';
-import { SURVEY_QUESTIONS, type SurveyResponse } from '../../src/shared/survey.ts';
 
 const FIRST_NAMES = [
   'Alva',
@@ -28,8 +27,13 @@ const FIRST_NAMES = [
 const LAST_NAMES = ['Exempelsson', 'Testberg', 'Demoström', 'Påhittad', 'Provlund', 'Låtsasdal'];
 const CITIES = ['Exempelstad', 'Teststad', 'Demoby'];
 const SOURCES = ['webb', 'webb', 'webb', 'qr', 'qr-butik', 'qr-massa'];
-const PRODUCT = { id: 'flare-tights', name: 'Flare tights', price: 450 } as const;
-const SIZES = ['XS', 'S', 'M', 'L', 'XL'] as const;
+const PRODUCTS = [
+  { id: 'flare-tights-svart', name: 'Flare tights – Svart' },
+  { id: 'flare-tights-vinrod', name: 'Flare tights – Vinröd' },
+  { id: 'flare-tights-morkgron', name: 'Flare tights – Mörkgrön' },
+] as const;
+const PRICE = 379;
+const SIZES = ['S Short', 'S Regular', 'M Short', 'M Regular', 'L Short', 'L Regular'] as const;
 const STATUSES: readonly OrderStatus[] = [
   'vantar_betalning',
   'betald',
@@ -58,20 +62,24 @@ function pick<T>(items: readonly T[], random: () => number): T {
   return item;
 }
 
-/** En typisk varukorg: oftast ett plagg, ibland två storlekar eller fler av samma. */
+/** En typisk varukorg: oftast ett plagg, ibland två färger/storlekar eller fler av samma. */
 function demoItems(random: () => number): OrderItem[] {
   const lines = random() < 0.25 ? 2 : 1;
-  const sizes = new Set<string>();
-  while (sizes.size < lines) sizes.add(pick(SIZES, random));
-  return [...sizes].map((size) => {
+  const picked = new Map<string, { product: (typeof PRODUCTS)[number]; size: string }>();
+  while (picked.size < lines) {
+    const product = pick(PRODUCTS, random);
+    const size = pick(SIZES, random);
+    picked.set(`${product.id} ${size}`, { product, size });
+  }
+  return [...picked.values()].map(({ product, size }) => {
     const quantity = random() < 0.2 ? 2 : 1;
     return {
-      productId: PRODUCT.id,
-      productName: PRODUCT.name,
+      productId: product.id,
+      productName: product.name,
       size,
       quantity,
-      unitPriceSek: PRODUCT.price,
-      lineTotalSek: PRODUCT.price * quantity,
+      unitPriceSek: PRICE,
+      lineTotalSek: PRICE * quantity,
     };
   });
 }
@@ -115,57 +123,4 @@ export function demoOrders(count = 48): Order[] {
     });
   }
   return orders.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-}
-
-/**
- * Påhittade röster i färgomröstningen för demokontot. Svaren slumpas med frö, så
- * att statistiken blir likadan varje gång, och vissa alternativ är vanligare än
- * andra så att diagrammen ser rimliga ut.
- */
-const DEMO_TEXTS = [
-  'Fickor som håller mobilen när jag springer.',
-  'Tights som inte blir genomskinliga när man böjer sig.',
-  'Fler färger än svart.',
-  'Hög midja som inte rullar ner.',
-  'Längre benlängd för långa personer.',
-];
-
-export function demoSurveyResponses(count = 64): SurveyResponse[] {
-  const random = seededRandom(1117);
-  /** Väljer ett alternativ där de första är vanligast. */
-  const weighted = <T>(items: readonly T[]): T => {
-    const index = Math.min(items.length - 1, Math.floor(random() ** 1.6 * items.length));
-    const item = items[index];
-    if (item === undefined) throw new Error('Tom lista');
-    return item;
-  };
-  const start = Date.UTC(2026, 9, 20); // 20 oktober
-  const responses: SurveyResponse[] = [];
-  for (let i = 0; i < count; i++) {
-    const answers: Record<string, string | string[]> = {};
-    for (const q of SURVEY_QUESTIONS) {
-      const values: readonly string[] =
-        q.type === 'scale'
-          ? ['4', '5', '3', '2', '1']
-          : q.type === 'text'
-            ? []
-            : q.options.map((o) => o.value);
-      if (q.type === 'text') {
-        answers[q.id] = random() < 0.3 ? pick(DEMO_TEXTS, random) : '';
-      } else if (q.type === 'multi') {
-        const picked = new Set<string>();
-        const wanted = 1 + Math.floor(random() * q.max);
-        while (picked.size < wanted) picked.add(weighted(values));
-        answers[q.id] = [...picked];
-      } else {
-        answers[q.id] = weighted(values);
-      }
-    }
-    responses.push({
-      createdAt: new Date(start + i * 9 * 60 * 60 * 1000).toISOString(),
-      email: `svar${String(i + 1)}@example.com`,
-      answers,
-    });
-  }
-  return responses.reverse();
 }
