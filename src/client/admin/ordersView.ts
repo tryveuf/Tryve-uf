@@ -68,7 +68,7 @@ function deleteButton(order: Order): HTMLElement {
     h(
       'p',
       { class: 'small' },
-      `Ta bort ${order.orderNumber} för gott? Senare ordrar får ett nummer lägre (0009 blir 0008).`,
+      `Ta bort ${order.orderNumber} för gott? Det går inte att ångra, och andra ordrar behåller sina nummer.`,
     ),
     h('div', { class: 'delete-actions' }, confirm, cancel),
   );

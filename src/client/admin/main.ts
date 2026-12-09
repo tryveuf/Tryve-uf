@@ -114,7 +114,7 @@ async function saveTracking(order: Order, trackingNumber: string): Promise<void>
   replaceOrder(response.order);
 }
 
-/** Tar bort ordern och laddar om listan, eftersom senare ordrar får nya nummer. */
+/** Tar bort ordern och laddar om listan. Andra ordrar behåller sina nummer. */
 async function removeOrder(order: Order): Promise<void> {
   if (localDemo) {
     orders = orders.filter((o) => o.orderNumber !== order.orderNumber);

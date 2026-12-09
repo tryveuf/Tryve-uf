@@ -130,7 +130,7 @@ Gå igenom hela listan på den publicerade sajten (eller en deploy preview) **b�
 - [ ] Sammanställningen visar rätt antal per produkt, storlek och källa och rätt totalsumma.
 - [ ] CSV-exporten öppnas i Excel med å, ä, ö och rätt kolumner.
 - [ ] Filtrera på "Betald" och tryck **Skriv ut ordrar**: en packsedel per order (ordernummer, adress, varor med kryssrutor, totalt), och ingen sedel delas mellan två sidor.
-- [ ] **Ta bort** på en testorder: bekräftelserutan visas, ordern försvinner och senare ordrar samma år får ett nummer lägre (0009 blir 0008). Kundens gamla länk till ordersidan fungerar fortfarande.
+- [ ] **Ta bort** på en testorder: bekräftelserutan visas, ordern försvinner och alla andra ordrar behåller sina nummer. Nästa nya order får nästa lediga nummer (numret återanvänds inte).
 - [ ] **Logga ut** fungerar. Att sedan gå tillbaka till `/admin/` kräver ny inloggning.
 
 ## Efter lansering

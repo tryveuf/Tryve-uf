@@ -319,8 +319,8 @@ $$;
 
 -- ---------------------------------------------------------------------
 -- Hämta en order för kundens bekräftelsesida (kräver hemlig token)
--- Ordern slås upp på token, inte nummer: numret kan ändras om en tidigare
--- order tas bort (delete_order), men kundens länk ska fortsätta fungera.
+-- Ordern slås upp på den hemliga token, inte på numret, eftersom numret
+-- går att gissa.
 -- p_order_number finns kvar i signaturen så att anropet är oförändrat.
 -- ---------------------------------------------------------------------
 create or replace function get_public_order(p_order_number text, p_token text) returns jsonb
@@ -536,31 +536,18 @@ $$;
 
 -- ---------------------------------------------------------------------
 -- Ta bort en order permanent (t.ex. testordrar) från adminpanelen.
--- Senare ordrar samma år flyttas ner ett nummer (0009 blir 0008) och
--- räknaren minskas, så att numren fortsätter utan hål. Var ordern betald
--- läggs varorna tillbaka i lagret.
+-- Andra ordrar behåller sina nummer, så det blir ett hål i serien
+-- (tas 0008 bort går numren 0007, 0009). Ett ordernummer byter alltså
+-- aldrig order, vilket är viktigt eftersom kunden använder numret som
+-- Swish-meddelande. Var ordern betald läggs varorna tillbaka i lagret.
 -- ---------------------------------------------------------------------
 create or replace function delete_order(p_order_number text) returns jsonb
 language plpgsql
 set search_path = public
 as $$
 declare
-  v_order      orders%rowtype;
-  v_year       integer;
-  v_seq        integer;
-  v_other      record;
-  v_n          integer;
-  v_renumbered integer := 0;
+  v_order orders%rowtype;
 begin
-  if p_order_number !~ '^TU-[0-9]{4}-[0-9]{4,}$' then
-    raise exception 'ORDER_NOT_FOUND';
-  end if;
-  v_year := split_part(p_order_number, '-', 2)::integer;
-  v_seq  := split_part(p_order_number, '-', 3)::integer;
-
-  -- Lås årets räknare: en ny order väntar tills omnumreringen är klar.
-  perform 1 from order_counters where year = v_year for update;
-
   select * into v_order from orders where order_number = p_order_number for update;
   if not found then
     raise exception 'ORDER_NOT_FOUND';
@@ -575,25 +562,7 @@ begin
   -- order_items och order_events tas bort automatiskt (on delete cascade).
   delete from orders where id = v_order.id;
 
-  -- Stigande ordning, så att varje nytt nummer redan är ledigt.
-  for v_other in
-    select id, split_part(order_number, '-', 3)::integer as n
-      from orders
-     where order_number like format('TU-%s-%%', v_year)
-       and split_part(order_number, '-', 3)::integer > v_seq
-     order by 2
-  loop
-    v_n := v_other.n - 1;
-    update orders
-       set order_number = format('TU-%s-%s', v_year, lpad(v_n::text, greatest(4, length(v_n::text)), '0')),
-           updated_at = now()
-     where id = v_other.id;
-    v_renumbered := v_renumbered + 1;
-  end loop;
-
-  update order_counters set last_number = greatest(last_number - 1, 0) where year = v_year;
-
-  return jsonb_build_object('deleted', p_order_number, 'renumbered', v_renumbered);
+  return jsonb_build_object('deleted', p_order_number);
 end;
 $$;
 
